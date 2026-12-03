@@ -3,10 +3,12 @@ import type { ReactNode } from "react";
 import type { ContinutLanding } from "@/content/landing/tipuri";
 
 import { Antet } from "./antet";
+import { CreditSolemtrix } from "./credit-solemtrix";
 import { Subsol } from "./subsol";
 
 /**
- * Cadrul unei pagini publice: antet, conținut, subsol.
+ * Cadrul unei pagini publice: antet, conținut, subsol și, sub subsol, bara
+ * „Realizat de Solemtrix”.
  *
  * NU stă în `layout.tsx`, fiindcă un layout din App Router nu poate afla limba
  * paginii pe care o învelește — `<html lang>` trăiește doar în layout-ul
@@ -33,6 +35,7 @@ export function Cadru({ text, children }: { text: ContinutLanding; children: Rea
         {children}
       </main>
       <Subsol text={text} />
+      <CreditSolemtrix limba={text.limba} />
     </div>
   );
 }

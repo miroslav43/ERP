@@ -1,0 +1,118 @@
+/*
+ * Bara „Realizat de Solemtrix”, sub subsolul paginilor publice.
+ *
+ * E în stilul Solemtrix, nu în al sitului: aceeași bară stă sub subsolul
+ * fiecărui sit construit de studio. De aceea culorile sunt hex-urile lui
+ * Solemtrix, nu tokenii `mk-`, iar fontul, înălțimea rândului, culoarea și
+ * sublinierea se scriu explicit: bara nu moștenește nimic din `.mk`.
+ *
+ * Modul CSS, nu utilitare: `.mk :focus-visible` din globals.css e în afara
+ * oricărui `@layer`, deci ar bate un `focus-visible:outline-*` din stratul de
+ * utilitare. Aici, inelul de focus are specificitate (0,3,0) și câștigă.
+ */
+
+.credit {
+  margin: 0;
+  background-color: #0a0a0b;
+  border-top: 1px solid #26262b;
+  color: #9a9aa2;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  line-height: 1.4;
+}
+
+/* Lățimea și marginile laterale ale containerului din subsol (`max-w-mk`,
+ * `px-[clamp(1rem,4vw,2.5rem)]`): pe telefon marginea e 16px, pe ecran lat
+ * textul barei se aliniază cu al subsolului. */
+.rand {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 77.5rem;
+  min-height: 48px;
+  margin: 0 auto;
+  padding: 12px clamp(1rem, 4vw, 2.5rem);
+}
+
+.marca,
+.caz {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  border-radius: 0;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.marca {
+  gap: 8px;
+  color: #9a9aa2;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  font-size: 14px;
+}
+
+.marca svg {
+  display: block;
+  flex: none;
+}
+
+.de {
+  color: #9a9aa2;
+}
+
+.nume {
+  color: #ededea;
+  font-weight: 600;
+  transition: color 120ms;
+}
+
+.caz {
+  color: #9a9aa2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  transition: color 120ms;
+}
+
+.credit .marca:hover .nume,
+.credit .marca:focus-visible .nume {
+  color: #e8c872;
+}
+
+.credit .caz:hover,
+.credit .caz:focus-visible {
+  color: #ededea;
+}
+
+.credit .marca:focus-visible,
+.credit .caz:focus-visible {
+  outline: 2px solid #c9a54c;
+  outline-offset: 2px;
+}
+
+/* Pe telefon: amândouă legăturile la mijloc, fiecare o țintă de 44px. */
+@media (max-width: 480px) {
+  .rand {
+    justify-content: center;
+  }
+
+  .marca,
+  .caz {
+    min-height: 44px;
+  }
+}
