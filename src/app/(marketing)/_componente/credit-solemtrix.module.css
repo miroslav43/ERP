@@ -34,7 +34,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
   width: 100%;
   max-width: 77.5rem;
@@ -43,8 +43,7 @@
   padding: 12px clamp(1rem, 4vw, 2.5rem);
 }
 
-.marca,
-.caz {
+.marca {
   display: inline-flex;
   align-items: center;
   margin: 0;
@@ -81,38 +80,19 @@
   transition: color 120ms;
 }
 
-.caz {
-  color: #9a9aa2;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  transition: color 120ms;
-}
-
 .credit .marca:hover .nume,
 .credit .marca:focus-visible .nume {
   color: #e8c872;
 }
 
-.credit .caz:hover,
-.credit .caz:focus-visible {
-  color: #ededea;
-}
-
-.credit .marca:focus-visible,
-.credit .caz:focus-visible {
+.credit .marca:focus-visible {
   outline: 2px solid #c9a54c;
   outline-offset: 2px;
 }
 
-/* Pe telefon: amândouă legăturile la mijloc, fiecare o țintă de 44px. */
+/* Pe telefon: legătura e o țintă de 44px. */
 @media (max-width: 480px) {
-  .rand {
-    justify-content: center;
-  }
-
-  .marca,
-  .caz {
+  .marca {
     min-height: 44px;
   }
 }

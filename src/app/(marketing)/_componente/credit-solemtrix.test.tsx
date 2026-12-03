@@ -33,15 +33,11 @@ describe("bara Solemtrix de sub subsol", () => {
     expect(bara.closest("footer")).toBeNull();
   });
 
-  it("are două legături: marca spre solemtrix.ro și studiul de caz", () => {
+  it("are o singură legătură: marca spre solemtrix.ro", () => {
     const { bara } = randeaza(RO);
     const legaturi = within(bara).getAllByRole("link");
-    expect(legaturi.map((a) => a.getAttribute("href"))).toEqual([
-      "https://solemtrix.ro/",
-      "https://solemtrix.ro/work/administrativo",
-    ]);
+    expect(legaturi.map((a) => a.getAttribute("href"))).toEqual(["https://solemtrix.ro/"]);
     expect(within(bara).getByRole("link", { name: "Realizat de Solemtrix" })).toBe(legaturi[0]);
-    expect(within(bara).getByRole("link", { name: "Studiul de caz" })).toBe(legaturi[1]);
   });
 
   it("legăturile sunt simple: fără rel, fără target", () => {
@@ -59,14 +55,12 @@ describe("bara Solemtrix de sub subsol", () => {
     expect(sigla?.getAttribute("focusable")).toBe("false");
   });
 
-  it("pe paginile engleze vorbește engleza, cu aceleași adrese", () => {
+  it("pe paginile engleze vorbește engleza, cu aceeași adresă", () => {
     const { bara } = randeaza(EN);
     expect(bara.closest("[lang]")?.getAttribute("lang")).toBe("en");
     expect(
       within(bara).getByRole("link", { name: "Built by Solemtrix" }).getAttribute("href"),
     ).toBe("https://solemtrix.ro/");
-    expect(within(bara).getByRole("link", { name: "Case study" }).getAttribute("href")).toBe(
-      "https://solemtrix.ro/work/administrativo",
-    );
+    expect(within(bara).getAllByRole("link")).toHaveLength(1);
   });
 });
