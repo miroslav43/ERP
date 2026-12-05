@@ -19,11 +19,11 @@ permisiuni:
   ]
 capcane: [17]
 citeste_daca:
-  - "cod de pontaj care nu mai merge după tipărire, sau eticheta butonului → secțiunea „Rotește” în cod"
   - "poartă de citire scrisă doar pe „none” → secțiunea „Rute”"
   - "legătură sau cifră care nu apare pe fișa unui punct → secțiunea „Rute”"
-scris_pe: ed4ad654d64120bfad37e146a32c8fbe4f6159f0
-scris_la: 2026-10-10
+  - "cod poștal respins la salvare, sau rând vechi care nu se mai poate salva → „Server Actions”"
+scris_pe: 1e2451aa65c2f50552d5e6084f678079e1681dbc
+scris_la: 2026-12-05
 tags: [modul]
 ---
 
@@ -36,6 +36,15 @@ angajatul o scanează ca să-și marcheze prezența.
 firmei, doar pe altă axă decât [[modul/departamente]]. Cine poate schimba departamentele
 poate schimba și punctele de lucru; nu există rând `puncte_lucru` în `role_permissions`, iar
 o cheie inventată ar întoarce `none` — refuz tăcut.
+
+## Paginile modulului
+
+Pagina asta ține rutele, poarta lor, acțiunile și ce refuză baza. Codul de pontaj s-a
+spart pe subpagină (`.claude/docs/meta/conventii.md`).
+
+| Pagină                        | Ce ține                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| [[modul/puncte-lucru/cod-qr]] | `rotesteCodPontaj`, eticheta butonului, afișul tipăribil, codul în audit |
 
 ## Rute
 
@@ -59,8 +68,9 @@ vede poate ponta de oriunde — e un secret operațional, nu o listă.
 Fișa `/puncte-lucru/[id]` nu adaugă poartă proprie: aceeași `departments:read` ca lista,
 la fel înregistrată în `src/config/porti-ruta.ts`. Rândul vine prin politica de SELECT,
 deci pentru cine nu-l vede punctul **nu există**: `maybeSingle()` + `notFound()`, adică
-404, nu „interzis". Segmentul trece prin `idDinRuta` (`src/lib/rute/parametri.ts`), deci
-un `[id]` care nu e UUID dă tot 404, nu un 22P02 ieșit la suprafață ca eroare de server.
+404, nu „interzis". Segmentul trece prin `idDinRuta` (`src/lib/rute/parametri.ts`) — și pe
+fișă, și pe `/puncte-lucru/[id]/afis` —, deci un `[id]` care nu e UUID dă tot 404, înainte
+de orice interogare, nu un 22P02 ieșit la suprafață ca eroare de server.
 Restul ecranului se ramifică pe permisiuni, nu pe poartă: acțiunile și rândul „Cod de
 pontare" — care spune doar `generat`, niciodată codul — cer `departments:update` la
 `all`; legătura spre echipamente cere feature-ul `maintenance` plus `maintenance:read` la
@@ -92,35 +102,16 @@ loc de cod: o schimbare în el atinge ambele ecrane.
 | `actualizeazaPunctLucru`, `dezactiveazaPunctLucru`, `reactiveazaPunctLucru` | `departments:update` |
 | `rotesteCodPontaj`                                                          | `departments:update` |
 
-## „Rotește" în cod, „cod QR nou" pe buton
+**Codul poștal e șase cifre, verificate doar în Zod.** `creeazaPunctLucruSchema` (și, prin
+`.extend()`, cea de actualizare) îl ia din `codPostalOptional` (`src/schemas/comun.ts`),
+nu din `textOptional`-ul local: un punct de lucru e sigur în România, reședința unui
+angajat nu — de aceea regula stă în schema comună. Gol rămâne permis (`null`), dar un
+„12ab" iese `VALIDARE` pe câmpul `cod_postal`, înainte de orice interogare —
+`actions.test.ts` cere zero apeluri pe `puncte_lucru`. În formulare, `inputMode="numeric"`
 
-`rotesteCodPontaj` scrie un secret nou de 24 de octeți (`base64url`, 32 de caractere).
-**Codul vechi se anulează**, deci toate afișele deja lipite la punctul de lucru devin
-inutile în clipa apăsării. Cine apasă trebuie să știe asta înainte, nu după.
-
-**Vocabularul e însă rupt în două, intenționat.** Acțiunea rămâne `rotesteCodPontaj` —
-„rotirea unui secret" e limbaj de inginer. Butonul din `actiuni-punct-lucru.tsx` **nu**
-mai spune asta: afișează `Generează un cod QR nou` când codul există deja și
-`Generează codul QR` când nu, fiindcă „rotește" nu era un avertisment pentru omul de la
-personal, era un cuvânt fără înțeles. Propoziția întreagă („afișele tipărite nu vor mai
-funcționa") călătorește în atributul `title`, pus **doar** când `areCodPontaj`. Nu
-redenumi butonul înapoi; motivul e scris lângă el. Nu există dialog de confirmare —
-`title` e singura frână, iar un dialog rămâne pasul următor firesc.
-
-„Cod QR", nu „cod de pontare", fiindcă afișul randează chiar un QR: SVG din pachetul
-`qrcode`, cu corecție `H`, peste un URL absolut construit din `NEXT_PUBLIC_APP_URL` —
-care se coace la **build**, deci un afiș tipărit după o mutare de domeniu fără rebuild
-trimite oamenii la vechea adresă.
-
-Două decizii în jurul lui:
-
-- **Codul NU intră în audit.** `allow: []` — jurnalul de audit e citibil de oricine are
-  `audit:read`, iar codul e un secret. Faptul că a fost rotit e tot ce se consemnează;
-  `actions.test.ts` verifică asta serializând tot auditul și căutând codul în el.
-- **`.select()` după `.update()`.** Politica de UPDATE cere `departments:update = all` în
-  `USING`, iar un refuz atinge zero rânduri **fără eroare**. Fără verificare, ecranul ar
-  afișa un cod nou care nu s-a scris nicăieri — iar afișul tipărit după el n-ar funcționa
-  la nimeni. — capcana #17
+- `maxLength={6}` sunt doar ajutor de tastare; formularul de editare preumple valoarea din
+  rând, deci un cod mai vechi, scris când câmpul era text liber, blochează salvarea până e
+  corectat.
 
 ## Ce refuză baza tăcut
 
@@ -136,6 +127,10 @@ Două decizii în jurul lui:
   `actions.test.ts`: `actualizeazaPunctLucru` (singura care filtrează `deleted_at is null`)
   dă `NEGASIT`, iar `dezactiveazaPunctLucru`, `reactiveazaPunctLucru` și `rotesteCodPontaj`
   dau `CONFLICT`, cu mesaj care cere reîncărcarea paginii. — capcana #17
+- **Pe `cod_postal`, baza nu refuză nimic.** Coloana e `text` fără constrângere
+  (`supabase/migrations/0030_onboarding_companie.sql:296`), deci singura poartă e schema
+  Zod. Orice scriere care o ocolește — seed, backfill, SQL direct — intră cu orice șir, și
+  rândul rămâne așa până îl atinge cineva din formular.
 - **Codul bazei nu se înghite.** Fiecare scriere trece eroarea prin `mapPostgrestError`,
   deci 23505 iese `CONFLICT` și 42501 iese `INTERZIS`, nu `EROARE_INTERNA` — regresia e
   prinsă de `actions.test.ts`.
