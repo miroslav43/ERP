@@ -179,10 +179,14 @@ export const CE_NU_FACE: SectiuneContabili = {
  * Datele din text se formează din `PILOT`, deci o prelungire e o singură
  * modificare. `continut.test.ts` cade la o săptămână după închiderea
  * înscrierilor: pagina e statică și n-ar observa singură că oferta a expirat.
+ *
+ * Prelungiri: 15 nov 2026 → 31 ian 2027, decisă de Miro pe 7 dec 2026, după
+ * ce testul a căzut în CI și a ținut staging-ul pe loc. `gratuitPanaLa` nu s-a
+ * mișcat: firmele aduse acum au mai puțin timp gratuit, nu mai mult.
  */
 export const PILOT = {
   locuri: 10,
-  inscrieriPanaLa: "2026-11-15",
+  inscrieriPanaLa: "2027-01-31",
   gratuitPanaLa: "2027-03-31",
   comisionProcent: 20,
   comisionLuni: 6,

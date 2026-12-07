@@ -52,7 +52,7 @@ API propriu): [`automatizare.md`](automatizare.md).
   ale paginii la contabili și oameni de HR.
 - **Îndemnul:** în seria de reach (lotul 2), pilotul apare o singură dată,
   într-un P.S. din primul comentariu (#16). În rest, pilotul pentru contabili — 10 cabinete, înscrieri până pe
-  15 nov, gratuit pentru firme până pe 31 mar 2027, apoi 20% timp de 6 luni.
+  31 ian 2027 (prelungite pe 7 dec 2026, de la 15 nov), gratuit pentru firme până pe 31 mar 2027, apoi 20% timp de 6 luni.
   Sursa unică a cifrelor: `PILOT` din `src/content/landing/pentru-contabili.ts`.
 - **Ce măsurăm:** în seria de reach, afișările, salvările, redistribuirile și
   urmăritorii noi; altfel, înscrierile la pilot, apoi mesajele și cererile de

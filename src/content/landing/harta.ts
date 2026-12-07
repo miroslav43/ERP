@@ -168,7 +168,8 @@ export const PAGINI: readonly Pagina[] = [
     limba: "ro",
     traducere: null,
     // 6 oct: pilotul numește modulele, nu „nucleul” (pentru-contabili.ts).
-    actualizat: "2026-10-07",
+    // 7 dec: înscrierile la pilot, prelungite până pe 31 ian 2027.
+    actualizat: "2026-12-07",
     sectiune: "Principale",
   },
   {
