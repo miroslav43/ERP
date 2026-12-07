@@ -1871,6 +1871,7 @@ export default async function PaginaFisaAngajat({ params }: ProprietatiPagina) {
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {contractDeConcediat === null ? null : (
               <DialogConcediere
+                regesActiv={module.has("reges")}
                 hrefReges={
                   poateDeschide("/reges", contextPorti) ? `/reges?angajat=${angajat.id}` : null
                 }

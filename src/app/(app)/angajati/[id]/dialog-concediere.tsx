@@ -46,6 +46,14 @@ import { arataToast } from "@/components/ui/toast";
 interface Proprietati {
   /** `/reges?angajat=<id>` dacă pagina se deschide pentru rolul curent. */
   readonly hrefReges?: string | null;
+  /**
+   * Firma are modulul REGES pornit. Decide doar textul dialogului: fără modul,
+   * evenimentul de încetare se scrie tot (rămâne gata dacă modulul se pornește
+   * mai târziu), dar nu „pleacă spre REGES" din aplicație, și o firmă care nu
+   * vede REGES nicăieri în meniu nu trebuie să citească despre el la concediere.
+   * Separat de `hrefReges`, care cere în plus `reges:read = all` pe rolul curent.
+   */
+  readonly regesActiv?: boolean;
   /** `/onboarding/noua?angajat=<id>` dacă parcursurile se pot porni. */
   readonly hrefIesire?: string | null;
   readonly contractId: string;
@@ -68,6 +76,7 @@ export function DialogConcediere({
   valabilDeLa,
   hrefReges = null,
   hrefIesire = null,
+  regesActiv = false,
 }: Proprietati) {
   const router = useRouter();
   /** Cheile obiectului sunt EXACT cele din `incetareContractSchema`. */
@@ -89,7 +98,11 @@ export function DialogConcediere({
         pictograma: <UserMinus aria-hidden="true" className="size-4" />,
       }}
       titlu="Concediați acest angajat?"
-      descriere="Contractul se închide la data de mai jos, evenimentul de încetare pleacă spre REGES, iar fișa trece în arhivă și iese din efectiv. Pontajul, concediile și documentele rămân — adeverințele de vechime se emit din ele și după plecare."
+      descriere={
+        regesActiv
+          ? "Contractul se închide la data de mai jos, evenimentul de încetare pleacă spre REGES, iar fișa trece în arhivă și iese din efectiv. Pontajul, concediile și documentele rămân — adeverințele de vechime se emit din ele și după plecare."
+          : "Contractul se închide la data de mai jos, iar fișa trece în arhivă și iese din efectiv. Pontajul, concediile și documentele rămân — adeverințele de vechime se emit din ele și după plecare."
+      }
       marime="mare"
       actiune={trimite}
       mesajReusita={`${nume} a fost scos din efectiv.`}
