@@ -11,6 +11,7 @@ import { requireFeature } from "@/lib/auth/features";
 import { getPermissionMap, scopeFor } from "@/lib/auth/permissions";
 import { formatDate } from "@/lib/format/date";
 import {
+  citesteTransmiterePermisa,
   contracteEligibilePropunere,
   idOrganizatie,
   interogheazaPropuneriReges,
@@ -20,6 +21,7 @@ import {
 } from "@/lib/queries/reges";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { requireTenant } from "@/lib/tenant/resolve-tenant";
+import { AnuntTransmitereNeactivata } from "../anunt-transmitere";
 import { NavReges } from "../nav-reges";
 import { FormularPropunere } from "./formular-propunere";
 import { RaspunsPropunere } from "./raspuns-propunere";
@@ -65,12 +67,13 @@ export default async function PaginaPropuneriReges({
   const organizationId = idOrganizatie(tenant);
   const poatePropune = meetsScope(scopeFor(permisiuni, "reges:create") ?? undefined, "all");
   const poateDeschideFisa = meetsScope(scopeFor(permisiuni, "employees:read") ?? undefined, "all");
-  const [propuneri, contracte, temeiuri] = await Promise.all([
+  const [propuneri, contracte, temeiuri, transmiterePermisa] = await Promise.all([
     interogheazaPropuneriReges(supabase, organizationId),
     poatePropune
       ? contracteEligibilePropunere(supabase, organizationId)
       : Promise.resolve([] as const),
     poatePropune ? optiuniNomenclator(supabase, "TemeiDetasare") : Promise.resolve([] as const),
+    citesteTransmiterePermisa(supabase, organizationId),
   ]);
 
   const primite = propuneri.filter((p) => p.directie === "primita");
@@ -145,7 +148,8 @@ export default async function PaginaPropuneriReges({
     antet: "Acțiuni",
     peTelefon: "insigna",
     celula: (p) =>
-      p.stare === "noua" && poateRaspunde ? (
+      // 0234: răspunsul pleacă la ITM, deci cere și acordul platformei.
+      p.stare === "noua" && poateRaspunde && transmiterePermisa ? (
         <RaspunsPropunere
           propunereId={p.id}
           descriere={`${(ETICHETE_FEL[p.fel] ?? p.fel).toLowerCase()} pentru ${p.salariatNume ?? "salariatul propus"}`}
@@ -179,6 +183,8 @@ export default async function PaginaPropuneriReges({
         }
       />
 
+      {transmiterePermisa ? null : <AnuntTransmitereNeactivata />}
+
       {!poateRaspunde ? (
         <Callout fel="informativ" titlu="Doar citire">
           Acceptarea și respingerea cer permisiunea „REGES — transmitere”.
@@ -206,7 +212,9 @@ export default async function PaginaPropuneriReges({
 
       <section className="space-y-3">
         <h2 className="text-foreground font-medium">Trimise</h2>
-        {poatePropune ? <FormularPropunere contracte={contracte} temeiuri={temeiuri} /> : null}
+        {poatePropune && transmiterePermisa ? (
+          <FormularPropunere contracte={contracte} temeiuri={temeiuri} />
+        ) : null}
         <Tabel
           randuri={trimise}
           evidentiat={(p) => p.id === nouId}

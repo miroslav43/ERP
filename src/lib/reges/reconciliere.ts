@@ -36,6 +36,7 @@ import { ziCaMoment } from "@/domain/reges/formate";
 import type { Operatie } from "@/domain/reges/operatii";
 import type { AdminSupabase } from "@/lib/supabase/admin";
 import { cheamaReges, type Mediu } from "./client";
+import { citesteAcordTransmitere, type AcordTransmitere } from "./acord";
 import {
   compuneContract,
   referintaContractReges,
@@ -155,6 +156,7 @@ async function trimiteUnul(
   db: AdminSupabase,
   cred: CredentialeReges,
   jeton: string,
+  acord: AcordTransmitere,
   mesaj: MesajDeTrimis,
   contextAntet: { autorId: string; sesiuneId: string; utilizator: string },
 ): Promise<boolean> {
@@ -338,6 +340,7 @@ async function trimiteUnul(
     cale,
     metoda: "POST",
     jeton,
+    acord,
     // `consumerId` e cerut pe endpoint-urile de propuneri, ignorat pe `/api/Contract`.
     parametri: { consumerId: cred.consumerId },
     corp,
@@ -409,6 +412,12 @@ async function trimiteMesajeleGata(
   cred: CredentialeReges,
   jeton: string,
 ): Promise<number> {
+  // 0234: fără acordul platformei ciclul nu trimite nimic. Citirea răspunsurilor
+  // și a propunerilor primite merge mai departe: nu atinge registrul, iar o firmă
+  // închisă după ce a trimis ceva își primește totuși recipisele.
+  const acord = await citesteAcordTransmitere(db, cred.organizationId);
+  if (acord === null) return 0;
+
   const acum = new Date().toISOString();
   const { data, error } = await db
     .from("reges_mesaje")
@@ -436,7 +445,7 @@ async function trimiteMesajeleGata(
 
   let trimise = 0;
   for (const mesaj of data ?? []) {
-    if (await trimiteUnul(db, cred, jeton, mesaj as MesajDeTrimis, context)) trimise += 1;
+    if (await trimiteUnul(db, cred, jeton, acord, mesaj as MesajDeTrimis, context)) trimise += 1;
   }
   return trimise;
 }

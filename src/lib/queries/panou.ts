@@ -18,6 +18,7 @@ import { anunturiPublicate, idAnunturiCitite, numarAngajatiActivi } from "./anno
 import { pontajDeAprobat, type PontajDeAprobat } from "./attendance";
 import { idFisaProprie } from "./employees";
 import { citesteTot } from "./citeste-tot";
+import { citesteTransmiterePermisa } from "./reges";
 import { numarScadenteMentenanta } from "./maintenance";
 import { numarScadenteSsm } from "./ssm";
 import { PRAG_CONTRACTE_EXPIRA_ZILE } from "@/domain/hr/contracte-expira";
@@ -221,6 +222,9 @@ export async function contorRegesDeTransmis(organizationId: string): Promise<num
   // firmă neconectată nu mai plătește al doilea drum la bază.
   const credentiale = await citesteRezumatCredentiale(db, organizationId);
   if (credentiale === null || !credentiale.activ) return 0;
+  // 0234: cu transmiterea blocată de platformă, rândul „Transmite" ar trimite
+  // omul la un buton care nu există. Pagina REGES spune de ce.
+  if (!(await citesteTransmiterePermisa(db, organizationId))) return 0;
 
   const { count, error } = await db
     .from("reges_evenimente")

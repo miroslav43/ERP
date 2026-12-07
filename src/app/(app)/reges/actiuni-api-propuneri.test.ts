@@ -34,6 +34,7 @@ vi.mock("@/lib/auth/permissions", async (orig) =>
 );
 
 const falsuriReges = vi.hoisted(() => ({
+  citesteAcordTransmitere: vi.fn(),
   cheamaReges: vi.fn(),
   jetonValid: vi.fn(),
   citesteCredentiale: vi.fn(),
@@ -48,6 +49,12 @@ vi.mock("@/lib/reges/client", async (orig) => ({
   cheamaReges: falsuriReges.cheamaReges,
 }));
 vi.mock("@/lib/reges/jeton", () => ({ jetonValid: falsuriReges.jetonValid }));
+// Acordul platformei (0234): implicit DESCHIS aici, ca testele să ajungă la
+// drumul pe care îl verifică; refuzul are testele lui, cu `null`.
+vi.mock("@/lib/reges/acord", async (orig) => ({
+  ...(await orig<typeof import("@/lib/reges/acord")>()),
+  citesteAcordTransmitere: falsuriReges.citesteAcordTransmitere,
+}));
 vi.mock("@/lib/reges/credentiale", () => ({
   citesteCredentiale: falsuriReges.citesteCredentiale,
   citesteRezumatCredentiale: falsuriReges.citesteRezumatCredentiale,
@@ -100,6 +107,9 @@ beforeEach(() => {
     throw new Error("fetch real interzis în teste: apelurile REGES sunt ireversibile");
   });
   for (const f of Object.values(falsuriReges)) f.mockReset();
+  falsuriReges.citesteAcordTransmitere.mockImplementation(async (_db: unknown, org: string) => ({
+    organizationId: org,
+  }));
   falsuriReges.citesteCredentiale.mockResolvedValue(CRED);
   falsuriReges.jetonValid.mockResolvedValue(JETON);
 });

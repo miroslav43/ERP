@@ -9524,6 +9524,7 @@ export type Database = {
           plan: Database["public"]["Enums"]["plan_type"]
           platitor_tva: boolean
           reg_com: string | null
+          reges_transmitere_permisa: boolean
           regim_impozitare:
             | Database["public"]["Enums"]["regim_impozitare"]
             | null
@@ -9573,6 +9574,7 @@ export type Database = {
           plan?: Database["public"]["Enums"]["plan_type"]
           platitor_tva?: boolean
           reg_com?: string | null
+          reges_transmitere_permisa?: boolean
           regim_impozitare?:
             | Database["public"]["Enums"]["regim_impozitare"]
             | null
@@ -9622,6 +9624,7 @@ export type Database = {
           plan?: Database["public"]["Enums"]["plan_type"]
           platitor_tva?: boolean
           reg_com?: string | null
+          reges_transmitere_permisa?: boolean
           regim_impozitare?:
             | Database["public"]["Enums"]["regim_impozitare"]
             | null

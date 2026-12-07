@@ -689,3 +689,23 @@ export async function citesteDetaliuMesaj(
     apeluri,
   };
 }
+
+/**
+ * Platforma a deschis transmiterea spre REGES pentru firmă (0234)?
+ *
+ * Citită sub RLS — orice membru își vede propria firmă. Doar pentru ecrane:
+ * ce se arată și ce se promite. Poarta reală e `citesteAcordTransmitere` +
+ * `cheamaReges`, pe server. O eroare de citire înseamnă „închis": un ecran
+ * care nu știe nu promite o trimitere.
+ */
+export async function citesteTransmiterePermisa(
+  supabase: ServerSupabase,
+  organizationId: string,
+): Promise<boolean> {
+  const { data } = await supabase
+    .from("organizations")
+    .select("reges_transmitere_permisa")
+    .eq("id", organizationId)
+    .maybeSingle();
+  return data?.reges_transmitere_permisa === true;
+}

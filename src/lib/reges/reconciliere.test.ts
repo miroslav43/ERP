@@ -11,6 +11,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const falsuriReges = vi.hoisted(() => ({
+  citesteAcordTransmitere: vi.fn(),
   cheamaReges: vi.fn(),
   jetonValid: vi.fn(),
   citesteCredentiale: vi.fn(),
@@ -20,6 +21,12 @@ vi.mock("@/lib/reges/client", async (orig) => ({
   cheamaReges: falsuriReges.cheamaReges,
 }));
 vi.mock("@/lib/reges/jeton", () => ({ jetonValid: falsuriReges.jetonValid }));
+// Acordul platformei (0234): implicit DESCHIS aici, ca testele să ajungă la
+// drumul pe care îl verifică; refuzul are testele lui, cu `null`.
+vi.mock("@/lib/reges/acord", async (orig) => ({
+  ...(await orig<typeof import("@/lib/reges/acord")>()),
+  citesteAcordTransmitere: falsuriReges.citesteAcordTransmitere,
+}));
 vi.mock("@/lib/reges/credentiale", () => ({ citesteCredentiale: falsuriReges.citesteCredentiale }));
 
 import { areFiltru, clientFals, eroarePostgrest, type ClientFals } from "@/lib/teste/supabase-fals";
@@ -81,6 +88,9 @@ beforeEach(() => {
     throw new Error("fetch real interzis în teste: apelurile REGES sunt ireversibile");
   });
   for (const f of Object.values(falsuriReges)) f.mockReset();
+  falsuriReges.citesteAcordTransmitere.mockImplementation(async (_db: unknown, org: string) => ({
+    organizationId: org,
+  }));
   falsuriReges.citesteCredentiale.mockImplementation(async (_db: unknown, org: string) =>
     cred(org),
   );
@@ -276,6 +286,21 @@ describe("ruleazaCiclu — trimiterea mesajelor gata", () => {
         { metoda: "limit", argumente: [25] },
       ]),
     );
+  });
+
+  it("fără acordul platformei (0234) nu trimite nimic, dar culege mai departe răspunsurile", async () => {
+    const db = cicluCuOFirma();
+    falsuriReges.citesteAcordTransmitere.mockResolvedValue(null);
+    regesDupaCale({});
+
+    const r = await ruleazaCiclu(db.client, "r");
+
+    expect(r.organizatii[0]).toMatchObject({ trimise: 0, eroare: null });
+    // Coada de mesaje nici nu se mai citește: nimic de acolo n-are voie să plece.
+    expect(db.apeluriPe("reges_mesaje", "select")).toHaveLength(0);
+    expect(cereri("/api/Contract")).toHaveLength(0);
+    // Citirea răspunsurilor merge înainte: nu atinge registrul.
+    expect(cereri("/api/Status/ReadBatch").length).toBeGreaterThan(0);
   });
 
   it("încetarea pleacă pe /api/Contract și mesajul trece în așteptare cu responseId", async () => {

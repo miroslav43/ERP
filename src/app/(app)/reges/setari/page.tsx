@@ -6,10 +6,16 @@ import { meetsScope } from "@/config/permissions";
 import { requireFeature } from "@/lib/auth/features";
 import { getPermissionMap, scopeFor } from "@/lib/auth/permissions";
 import { formatDate } from "@/lib/format/date";
-import { idOrganizatie, interogheazaPropuneriReges, propuneriDeRaspuns } from "@/lib/queries/reges";
+import {
+  citesteTransmiterePermisa,
+  idOrganizatie,
+  interogheazaPropuneriReges,
+  propuneriDeRaspuns,
+} from "@/lib/queries/reges";
 import { citesteRezumatCredentiale } from "@/lib/reges/credentiale";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { requireTenant } from "@/lib/tenant/resolve-tenant";
+import { AnuntTransmitereNeactivata } from "../anunt-transmitere";
 import { NavReges } from "../nav-reges";
 import { FormularCredentiale } from "./formular-credentiale";
 
@@ -40,11 +46,12 @@ export default async function PaginaSetariReges() {
   const poateCiti = meetsScope(scopeFor(permisiuni, "reges:read") ?? undefined, "all");
 
   const supabase = await createServerSupabase();
-  const [rezumat, propuneri] = await Promise.all([
+  const [rezumat, propuneri, transmiterePermisa] = await Promise.all([
     citesteRezumatCredentiale(supabase, tenant.organizationId),
     poateCiti
       ? interogheazaPropuneriReges(supabase, idOrganizatie(tenant))
       : Promise.resolve([] as const),
+    citesteTransmiterePermisa(supabase, idOrganizatie(tenant)),
   ]);
 
   return (
@@ -61,6 +68,10 @@ export default async function PaginaSetariReges() {
           />
         }
       />
+
+      {/* 0234: aici își pune firma cheile — exact locul în care trebuie să afle
+          că, și cu ele completate, nimic nu pleacă până nu deschidem noi. */}
+      {transmiterePermisa ? null : <AnuntTransmitereNeactivata />}
 
       {rezumat === null ? (
         <Callout fel="atentie" titlu="Nu e configurat nimic încă">

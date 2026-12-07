@@ -384,3 +384,123 @@ async function esecAuditat(
   });
   return esuat(tradus.code, tradus.message, requestId);
 }
+
+const schemaTransmitereReges = z.object({
+  organizationId: z.uuid({ error: "Organizație invalidă." }),
+  permisa: z.boolean({ error: "Valoare invalidă pentru comutator." }),
+});
+
+const CAMPURI_AUDIT_REGES = ["reges_transmitere_permisa"] as const;
+
+export type RezultatTransmitereReges = Readonly<{
+  permisa: boolean;
+  schimbat: boolean;
+  mesaj: string;
+}>;
+
+/**
+ * Deschide sau închide transmiterea spre REGES (ITM) pentru o firmă (0234).
+ *
+ * E SEPARATĂ de modulul REGES, cu bună știință: modulul pornit dă registrul
+ * local, termenele și exportul; transmiterea scrie în registrul oficial al
+ * Inspecției Muncii, unde o greșeală nu se anulează. „Pornește tot” pornește
+ * modulul, dar nu atinge coloana asta.
+ *
+ * Scrierea trece prin service_role fiindcă garda `internal.guard_organizations`
+ * readuce coloana la valoarea veche pentru orice sesiune care nu e de serviciu
+ * sau de platformă. Dreptul vine din `requirePlatformAdmin()`, iar filtrul e pe
+ * cheia primară a firmei din ruta panoului.
+ */
+export async function comutaTransmitereaReges(
+  raw: unknown,
+): Promise<ActionResult<RezultatTransmitereReges>> {
+  const requestId = idCerere();
+
+  const parsare = schemaTransmitereReges.safeParse(raw);
+  if (!parsare.success) {
+    return esuat(
+      "VALIDARE",
+      "Datele trimise nu sunt valide.",
+      requestId,
+      campuriInvalide(z.flattenError(parsare.error).fieldErrors),
+    );
+  }
+  const input = parsare.data;
+
+  const actor = await requirePlatformAdmin().catch(() => null);
+  if (!actor) {
+    return esuat("INTERZIS", "Nu ai dreptul să administrezi organizațiile.", requestId);
+  }
+
+  const admin = createAdminSupabase();
+  const { data: org, error: erOrg } = await admin
+    .from("organizations")
+    .select("id, name, reges_transmitere_permisa")
+    .eq("id", input.organizationId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (erOrg) {
+    const tradus = traduEroareBd(erOrg.message);
+    return esuat(tradus.code, tradus.message, requestId);
+  }
+  if (!org) return esuat("NEGASIT", "Organizația nu a fost găsită.", requestId);
+
+  const inainte = org.reges_transmitere_permisa;
+  if (inainte === input.permisa) {
+    return reusit({
+      permisa: inainte,
+      schimbat: false,
+      mesaj: `Transmiterea spre REGES era deja ${inainte ? "deschisă" : "închisă"}.`,
+    });
+  }
+
+  const server = await createServerSupabase();
+  // `.select()` după `.update()`: zero rânduri nu dau eroare (capcana 17).
+  const { data: scris, error: erScriere } = await admin
+    .from("organizations")
+    .update({ reges_transmitere_permisa: input.permisa })
+    .eq("id", org.id)
+    .is("deleted_at", null)
+    .select("reges_transmitere_permisa")
+    .maybeSingle();
+
+  if (erScriere || scris?.reges_transmitere_permisa !== input.permisa) {
+    const tradus = erScriere
+      ? traduEroareBd(erScriere.message)
+      : { code: "CONFLICT" as const, message: "Firma s-a schimbat între timp. Reîncarcă pagina." };
+    await scrieAudit(server, {
+      actiune: "update",
+      status: "failure",
+      organizationId: org.id,
+      entityType: "organizations",
+      entityId: org.id,
+      before: doarCampuri({ reges_transmitere_permisa: inainte }, CAMPURI_AUDIT_REGES),
+      after: doarCampuri({ reges_transmitere_permisa: input.permisa }, CAMPURI_AUDIT_REGES),
+      requestId,
+      errorCode: tradus.code,
+    });
+    return esuat(tradus.code, tradus.message, requestId);
+  }
+
+  await scrieAudit(server, {
+    actiune: "update",
+    status: "success",
+    organizationId: org.id,
+    entityType: "organizations",
+    entityId: org.id,
+    before: doarCampuri({ reges_transmitere_permisa: inainte }, CAMPURI_AUDIT_REGES),
+    after: doarCampuri({ reges_transmitere_permisa: input.permisa }, CAMPURI_AUDIT_REGES),
+    requestId,
+  });
+
+  revalidatePath(`/super-admin/organizatii/${org.id}/module`);
+  revalidatePath("/reges");
+
+  return reusit({
+    permisa: input.permisa,
+    schimbat: true,
+    mesaj: input.permisa
+      ? `Transmiterea spre REGES a fost deschisă pentru ${org.name}.`
+      : `Transmiterea spre REGES a fost închisă pentru ${org.name}.`,
+  });
+}

@@ -51,6 +51,7 @@ import {
   rolurileConturilor,
 } from "@/lib/queries/employees";
 import { departamente } from "@/lib/queries/attendance";
+import { citesteTransmiterePermisa } from "@/lib/queries/reges";
 import { coduriEligibile } from "@/lib/documents/inrolare";
 import { CODURI_INROLARE } from "@/lib/documents/variabile";
 import { listeazaSabloanePersonalizate } from "@/lib/queries/sabloane-documente";
@@ -262,6 +263,7 @@ export default async function PaginaFisaAngajat({ params }: ProprietatiPagina) {
     documenteFirma,
     permiseMunca,
     zileConcediuImplicit,
+    regesTransmitePermis,
   ] = await Promise.all([
     // Datele sensibile nu se randează deloc dacă scope-ul nu acoperă întreaga organizație.
     scope === "all" ? citesteRezumatDateSensibile(tenant.organizationId, id) : null,
@@ -405,6 +407,9 @@ export default async function PaginaFisaAngajat({ params }: ProprietatiPagina) {
           .maybeSingle()
           .then(({ data }) => data?.zile_concediu_anual_implicit ?? ZILE_CONCEDIU_IMPLICIT_FALLBACK)
       : ZILE_CONCEDIU_IMPLICIT_FALLBACK,
+    // 0234: dialogul de concediere spune dacă încetarea pleacă la ITM sau rămâne
+    // doar în registrul din aplicație. Fără modul, nu se citește nimic.
+    module.has("reges") ? citesteTransmiterePermisa(dbFisa, tenant.organizationId) : false,
   ]);
 
   // Aruncat, nu înghițit cu `?? []`: o listă goală din cauza unei erori arată
@@ -1871,7 +1876,13 @@ export default async function PaginaFisaAngajat({ params }: ProprietatiPagina) {
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {contractDeConcediat === null ? null : (
               <DialogConcediere
-                regesActiv={module.has("reges")}
+                reges={
+                  !module.has("reges")
+                    ? "fara_modul"
+                    : regesTransmitePermis
+                      ? "transmite"
+                      : "doar_registru"
+                }
                 hrefReges={
                   poateDeschide("/reges", contextPorti) ? `/reges?angajat=${angajat.id}` : null
                 }

@@ -35,6 +35,7 @@ vi.mock("@/lib/auth/permissions", async (orig) =>
 );
 
 const falsuriReges = vi.hoisted(() => ({
+  citesteAcordTransmitere: vi.fn(),
   cheamaReges: vi.fn(),
   jetonValid: vi.fn(),
   citesteCredentiale: vi.fn(),
@@ -49,6 +50,12 @@ vi.mock("@/lib/reges/client", async (orig) => ({
   cheamaReges: falsuriReges.cheamaReges,
 }));
 vi.mock("@/lib/reges/jeton", () => ({ jetonValid: falsuriReges.jetonValid }));
+// Acordul platformei (0234): implicit DESCHIS aici, ca testele să ajungă la
+// drumul pe care îl verifică; refuzul are testele lui, cu `null`.
+vi.mock("@/lib/reges/acord", async (orig) => ({
+  ...(await orig<typeof import("@/lib/reges/acord")>()),
+  citesteAcordTransmitere: falsuriReges.citesteAcordTransmitere,
+}));
 vi.mock("@/lib/reges/credentiale", () => ({
   citesteCredentiale: falsuriReges.citesteCredentiale,
   citesteRezumatCredentiale: falsuriReges.citesteRezumatCredentiale,
@@ -102,6 +109,9 @@ beforeEach(() => {
     throw new Error("fetch real interzis în teste: apelurile REGES sunt ireversibile");
   });
   for (const f of Object.values(falsuriReges)) f.mockReset();
+  falsuriReges.citesteAcordTransmitere.mockImplementation(async (_db: unknown, org: string) => ({
+    organizationId: org,
+  }));
   falsuriReges.citesteCredentiale.mockResolvedValue(CRED);
   falsuriReges.jetonValid.mockResolvedValue(JETON);
 });
@@ -180,6 +190,15 @@ describe("pregatesteTransmiterea", () => {
     server.raspunde("reges_evenimente", "select", { error: eroarePostgrest("42501") });
     const r = await pregatesteTransmiterea({ evenimentId: ID_1 });
     expect(r).toMatchObject({ ok: false, error: { code: "INTERZIS" } });
+    expect(falsuriReges.pregatesteMesaje).not.toHaveBeenCalled();
+  });
+
+  it("transmiterea neactivată de platformă (0234): nimic nu intră în coadă", async () => {
+    const { server } = configureazaActiunea({ permisiuni: { "reges:create": "all" } });
+    falsuriReges.citesteAcordTransmitere.mockResolvedValue(null);
+    const r = await pregatesteTransmiterea({ evenimentId: ID_1 });
+    expect(r).toMatchObject({ ok: false, error: { code: "CONFLICT" } });
+    expect(server.apeluriPe("reges_evenimente")).toHaveLength(0);
     expect(falsuriReges.pregatesteMesaje).not.toHaveBeenCalled();
   });
 
@@ -300,6 +319,8 @@ describe("transmiteMesajul", () => {
       metoda: "POST",
       jeton: "jwt",
       corp: { corp: "salariat" },
+      // Acordul platformei (0234) merge cu cererea: fără el, clientul o refuză.
+      acord: { organizationId: ORG_ID },
     });
     // Jurnalul apelului, fără corp.
     expect(admin.apeluriPe("reges_apeluri")[0]?.payload).toEqual({
@@ -341,6 +362,18 @@ describe("transmiteMesajul", () => {
     server.raspunde("reges_mesaje", "select", { data: null });
     const r = await transmiteMesajul({ mesajId: ID_1 });
     expect(r).toMatchObject({ ok: false, error: { code: "NEGASIT" } });
+  });
+
+  it("transmiterea neactivată de platformă (0234): CONFLICT înainte de orice citire, fără rețea", async () => {
+    configureazaActiunea({ permisiuni: PERMIS });
+    falsuriReges.citesteAcordTransmitere.mockResolvedValue(null);
+    const r = await transmiteMesajul({ mesajId: ID_1 });
+    expect(r).toMatchObject({ ok: false, error: { code: "CONFLICT" } });
+    if (r.ok) return;
+    expect(r.error.message).toContain("nu este încă deschisă");
+    expect(falsuriReges.citesteCredentiale).not.toHaveBeenCalled();
+    expect(falsuriReges.jetonValid).not.toHaveBeenCalled();
+    expect(falsuriReges.cheamaReges).not.toHaveBeenCalled();
   });
 
   it("fără credențiale: CONFLICT care trimite spre Setări, fără rețea", async () => {

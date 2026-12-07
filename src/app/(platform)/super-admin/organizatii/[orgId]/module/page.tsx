@@ -10,6 +10,7 @@ import { idDinRuta } from "@/lib/rute/parametri";
 import { SELECT_PROFIL, numeAfisat, type RandProfil } from "../../../_lib/platform";
 import { ComutatorModul } from "./comutator-modul";
 import { ComutatorToate } from "./comutator-toate";
+import { ComutatorTransmitereReges } from "./comutator-transmitere-reges";
 
 // Titlul doar pentru administratorul de platformă: altfel 404-ul l-ar trăda (PRM-007).
 export const generateMetadata = metadataPlatforma("Module · Panou de platformă");
@@ -59,7 +60,7 @@ export default async function PaginaModule({ params }: { params: Promise<{ orgId
   const [rezOrg, rezModule, rezActivari] = await Promise.all([
     supabase
       .from("organizations")
-      .select("id, name, status")
+      .select("id, name, status, reges_transmitere_permisa")
       .eq("id", orgId)
       .is("deleted_at", null)
       .maybeSingle(),
@@ -175,6 +176,13 @@ export default async function PaginaModule({ params }: { params: Promise<{ orgId
                           Ultima activare: {formatDateTime(new Date(activare.activated_at))} de{" "}
                           {numeAfisat(autor)}
                         </p>
+                      ) : null}
+                      {/* 0234: modulul dă registrul local; drumul spre ITM e separat. */}
+                      {modul.feature_key === "reges" ? (
+                        <ComutatorTransmitereReges
+                          organizationId={org.id}
+                          permisaInitial={org.reges_transmitere_permisa}
+                        />
                       ) : null}
                     </div>
 

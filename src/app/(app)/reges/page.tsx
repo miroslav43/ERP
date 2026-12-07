@@ -20,6 +20,7 @@ import {
   propuneriDeRaspuns,
   type FiltruStare,
   type RandMesaj,
+  citesteTransmiterePermisa,
 } from "@/lib/queries/reges";
 import { citesteRezumatCredentiale } from "@/lib/reges/credentiale";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -33,6 +34,7 @@ import {
 } from "./constante";
 import { ActiuniEveniment, ButonExport } from "./actiuni-client";
 import { ButonAnuleazaMesaj, ButonPregateste, ButonTransmite } from "./coada-client";
+import { AnuntTransmitereNeactivata } from "./anunt-transmitere";
 import { NavReges } from "./nav-reges";
 import { PastileFiltre } from "@/components/ui/pastile-filtre";
 
@@ -112,17 +114,20 @@ export default async function PaginaReges(props: {
   // separat, e ce ține pastila legată de listă — vezi `propuneriDeRaspuns`.
   // Firma cea mai mare din producție are 8 salariați; costul e o interogare în
   // paralel cu celelalte două, nu un rând în plus de latență.
-  const [{ randuri, statistici, azi }, coada, propuneri, credentiale] = await Promise.all([
-    interogheazaEvenimenteReges(supabase, organizationId, filtre),
-    interogheazaMesajeReges(supabase, organizationId, 200, angajatFiltrat),
-    interogheazaPropuneriReges(supabase, organizationId),
-    /*
-     * Doar ca să știm DACĂ modulul e legat de Inspecția Muncii — nu ce chei
-     * are. Rezumatul nu întoarce niciun secret; `reges_read_credentiale` e
-     * chiar funcția care există ca să nu treacă cifrul prin aplicație.
-     */
-    citesteRezumatCredentiale(supabase, organizationId),
-  ]);
+  const [{ randuri, statistici, azi }, coada, propuneri, credentiale, transmiterePermisa] =
+    await Promise.all([
+      interogheazaEvenimenteReges(supabase, organizationId, filtre),
+      interogheazaMesajeReges(supabase, organizationId, 200, angajatFiltrat),
+      interogheazaPropuneriReges(supabase, organizationId),
+      /*
+       * Doar ca să știm DACĂ modulul e legat de Inspecția Muncii — nu ce chei
+       * are. Rezumatul nu întoarce niciun secret; `reges_read_credentiale` e
+       * chiar funcția care există ca să nu treacă cifrul prin aplicație.
+       */
+      citesteRezumatCredentiale(supabase, organizationId),
+      // 0234: transmiterea o deschide platforma, per firmă.
+      citesteTransmiterePermisa(supabase, organizationId),
+    ]);
 
   const mesajePeEveniment = new Map<string, number>();
   for (const m of coada.randuri) {
@@ -210,7 +215,7 @@ export default async function PaginaReges(props: {
         if (m.stare !== "de_transmis") return <span className="text-muted-foreground">—</span>;
         return (
           <div className="space-y-2">
-            {m.tip === "salariat" && poateTransmite ? (
+            {m.tip === "salariat" && poateTransmite && transmiterePermisa ? (
               <ButonTransmite
                 mesajId={m.id}
                 numeAngajat={m.angajatNume ?? "salariat"}
@@ -223,9 +228,11 @@ export default async function PaginaReges(props: {
               />
             ) : (
               <span className="text-muted-foreground text-nota">
-                {m.transmisibil
-                  ? "Pleacă la următoarea reconciliere"
-                  : "Așteaptă mesajul precedent"}
+                {!transmiterePermisa
+                  ? "Transmitere neactivată"
+                  : m.transmisibil
+                    ? "Pleacă la următoarea reconciliere"
+                    : "Așteaptă mesajul precedent"}
               </span>
             )}
             {poateActualiza ? <ButonAnuleazaMesaj mesajId={m.id} /> : null}
@@ -340,14 +347,18 @@ export default async function PaginaReges(props: {
           <span className="text-muted-foreground text-nota">Nimic de făcut</span>
         ) : (
           <div className="space-y-2">
-            {poatePregati && conectat ? <ButonPregateste evenimentId={rand.id} /> : null}
+            {poatePregati && conectat && transmiterePermisa ? (
+              <ButonPregateste evenimentId={rand.id} />
+            ) : null}
             {poateActualiza ? (
               <ActiuniEveniment evenimentId={rand.id} numeAngajat={rand.angajatNume} azi={azi} />
             ) : null}
             {!poatePregati && !poateActualiza ? (
               <span className="text-muted-foreground text-nota">Fără drept de transmitere</span>
             ) : null}
-            {poatePregati && !conectat ? (
+            {poatePregati && !transmiterePermisa ? (
+              <span className="text-muted-foreground text-nota">Transmitere neactivată</span>
+            ) : poatePregati && !conectat ? (
               <span className="text-muted-foreground text-nota">Neconectat la ITM</span>
             ) : null}
           </div>
@@ -355,20 +366,23 @@ export default async function PaginaReges(props: {
     },
   ];
 
-  const bannerNeconectat = conectat ? null : (
-    <Callout fel="informativ" titlu="Modulul e pornit, dar NU e conectat la Inspecția Muncii">
-      Registrul se construiește local: evenimentele se înregistrează, termenele se calculează, nimic
-      nu pleacă. Nu există chei API pentru firma aceasta, iar fără ele fiecare încercare de
-      transmitere se oprește înainte de a atinge rețeaua.
-      {poateConfigura ? (
-        <>
-          {" "}
-          Conectarea se face din fila „Chei API”, și cere o alegere explicită între mediul de test
-          și cel de producție.
-        </>
-      ) : null}
-    </Callout>
-  );
+  const bannerNeactivat = transmiterePermisa ? null : <AnuntTransmitereNeactivata />;
+
+  const bannerNeconectat =
+    conectat || !transmiterePermisa ? null : (
+      <Callout fel="informativ" titlu="Modulul e pornit, dar NU e conectat la Inspecția Muncii">
+        Registrul se construiește local: evenimentele se înregistrează, termenele se calculează,
+        nimic nu pleacă. Nu există chei API pentru firma aceasta, iar fără ele fiecare încercare de
+        transmitere se oprește înainte de a atinge rețeaua.
+        {poateConfigura ? (
+          <>
+            {" "}
+            Conectarea se face din fila „Chei API”, și cere o alegere explicită între mediul de test
+            și cel de producție.
+          </>
+        ) : null}
+      </Callout>
+    );
 
   return (
     <div className="space-y-6">
@@ -390,6 +404,7 @@ export default async function PaginaReges(props: {
         }
       />
 
+      {bannerNeactivat}
       {bannerNeconectat}
       <PastileFiltre
         active={

@@ -1,9 +1,13 @@
 // src/lib/reges/client.test.ts
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BAZE_API, BAZE_SSO, cheamaReges } from "./client";
+import type { AcordTransmitere } from "./acord";
+import { BAZE_API, BAZE_SSO, cheamaReges, esteDoarCitire } from "./client";
 
 const JETON = "jeton-de-test";
+// Acordul platformei (0234). În cod îl fabrică doar `citesteAcordTransmitere`;
+// aici e construit de mână, fiindcă testul e despre client, nu despre citire.
+const ACORD = { organizationId: "org-test" } as AcordTransmitere;
 
 function raspuns(status: number, corp: unknown, tipText = false): Response {
   return new Response(tipText ? String(corp) : JSON.stringify(corp), {
@@ -59,6 +63,7 @@ describe("cererea", () => {
         cale: "/api/Contract",
         metoda: "POST",
         jeton: JETON,
+        acord: ACORD,
         corp: { $type: "contract" },
       }),
     );
@@ -103,7 +108,14 @@ describe("politica de reîncercare", () => {
   it("NU reîncearcă un 400 — același mesaj primește același refuz", async () => {
     mockFetch([() => raspuns(400, { title: "Schema invalidă" })]);
     const r = await cu(
-      cheamaReges({ mediu: "test", cale: "/api/Contract", metoda: "POST", jeton: JETON, corp: {} }),
+      cheamaReges({
+        mediu: "test",
+        cale: "/api/Contract",
+        metoda: "POST",
+        jeton: JETON,
+        acord: ACORD,
+        corp: {},
+      }),
     );
 
     expect(r.ok).toBe(false);
@@ -121,7 +133,14 @@ describe("politica de reîncercare", () => {
       },
     ]);
     const r = await cu(
-      cheamaReges({ mediu: "test", cale: "/api/Contract", metoda: "POST", jeton: JETON, corp: {} }),
+      cheamaReges({
+        mediu: "test",
+        cale: "/api/Contract",
+        metoda: "POST",
+        jeton: JETON,
+        acord: ACORD,
+        corp: {},
+      }),
     );
 
     expect(r.ok).toBe(true);
@@ -131,7 +150,14 @@ describe("politica de reîncercare", () => {
   it("se oprește după trei încercări pe indisponibil", async () => {
     mockFetch([() => raspuns(500, "eroare", true)]);
     const r = await cu(
-      cheamaReges({ mediu: "test", cale: "/api/Contract", metoda: "POST", jeton: JETON, corp: {} }),
+      cheamaReges({
+        mediu: "test",
+        cale: "/api/Contract",
+        metoda: "POST",
+        jeton: JETON,
+        acord: ACORD,
+        corp: {},
+      }),
     );
 
     expect(r.ok).toBe(false);
@@ -141,7 +167,14 @@ describe("politica de reîncercare", () => {
   it("NU reîncearcă un 401 — jetonul se reîmprospătează în altă parte", async () => {
     mockFetch([() => raspuns(401, "expirat", true)]);
     const r = await cu(
-      cheamaReges({ mediu: "test", cale: "/api/Contract", metoda: "POST", jeton: JETON, corp: {} }),
+      cheamaReges({
+        mediu: "test",
+        cale: "/api/Contract",
+        metoda: "POST",
+        jeton: JETON,
+        acord: ACORD,
+        corp: {},
+      }),
     );
 
     expect(r.ok).toBe(false);
@@ -155,7 +188,14 @@ describe("mesajele de eroare", () => {
   it("scoate explicația din ProblemDetails", async () => {
     mockFetch([() => raspuns(400, { detail: "Câmpul Cnp este obligatoriu." })]);
     const r = await cu(
-      cheamaReges({ mediu: "test", cale: "/api/Salariat", metoda: "POST", jeton: JETON, corp: {} }),
+      cheamaReges({
+        mediu: "test",
+        cale: "/api/Salariat",
+        metoda: "POST",
+        jeton: JETON,
+        acord: ACORD,
+        corp: {},
+      }),
     );
     if (r.ok) return;
     expect(r.mesaj).toBe("Câmpul Cnp este obligatoriu.");
@@ -167,7 +207,14 @@ describe("mesajele de eroare", () => {
         raspuns(400, { title: "Validare", errors: { Cnp: ["obligatoriu"], Nume: ["prea lung"] } }),
     ]);
     const r = await cu(
-      cheamaReges({ mediu: "test", cale: "/api/Salariat", metoda: "POST", jeton: JETON, corp: {} }),
+      cheamaReges({
+        mediu: "test",
+        cale: "/api/Salariat",
+        metoda: "POST",
+        jeton: JETON,
+        acord: ACORD,
+        corp: {},
+      }),
     );
     if (r.ok) return;
     expect(r.mesaj).toContain("Cnp: obligatoriu");
@@ -201,8 +248,54 @@ describe("mesajele de eroare", () => {
     // comportamentul la cădere de rețea, nu pe cel la răspuns gol.
     mockFetch([() => new Response(null, { status: 204 })]);
     const r = await cu(
-      cheamaReges({ mediu: "test", cale: "/api/Status/CommitRead", metoda: "POST", jeton: JETON }),
+      cheamaReges({
+        mediu: "test",
+        cale: "/api/Status/CommitReadBatch",
+        metoda: "POST",
+        jeton: JETON,
+      }),
     );
     expect(r.ok).toBe(true);
+  });
+});
+
+describe("acordul platformei (0234)", () => {
+  it("o scriere fără acord NU atinge rețeaua și întoarce `neaprobat`", async () => {
+    mockFetch([() => raspuns(200, { responseId: "nu-trebuia" })]);
+    for (const cale of [
+      "/api/Salariat",
+      "/api/Contract",
+      "/api/Detasare/Propuneri",
+      "/api/Nomenclatoare/SporAngajator",
+    ]) {
+      const r = await cu(cheamaReges({ mediu: "productie", cale, metoda: "POST", jeton: JETON }));
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.motiv).toBe("neaprobat");
+    }
+    expect(apeluri).toHaveLength(0);
+  });
+
+  it("citirile trec fără acord: GET și loturile de răspunsuri", async () => {
+    mockFetch([() => raspuns(200, {}), () => raspuns(200, []), () => raspuns(200, {})]);
+    await cu(cheamaReges({ mediu: "test", cale: "/api/Profile", metoda: "GET", jeton: JETON }));
+    await cu(
+      cheamaReges({ mediu: "test", cale: "/api/Status/ReadBatch", metoda: "POST", jeton: JETON }),
+    );
+    await cu(
+      cheamaReges({
+        mediu: "test",
+        cale: "/api/Mutare/PropuneriPrimite/CommitReadBatch",
+        metoda: "POST",
+        jeton: JETON,
+      }),
+    );
+    expect(apeluri).toHaveLength(3);
+  });
+
+  it("un POST neclasificat e tratat ca scriere: lista e a citirilor, nu a scrierilor", () => {
+    expect(esteDoarCitire({ metoda: "POST", cale: "/api/CevaNou" })).toBe(false);
+    expect(esteDoarCitire({ metoda: "POST", cale: "/api/ReadBatchX" })).toBe(false);
+    expect(esteDoarCitire({ metoda: "POST", cale: "/api/Status/ReadBatch" })).toBe(true);
+    expect(esteDoarCitire({ metoda: "GET", cale: "/api/Nomenclator" })).toBe(true);
   });
 });

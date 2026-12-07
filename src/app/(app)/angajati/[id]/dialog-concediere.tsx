@@ -47,13 +47,17 @@ interface Proprietati {
   /** `/reges?angajat=<id>` dacă pagina se deschide pentru rolul curent. */
   readonly hrefReges?: string | null;
   /**
-   * Firma are modulul REGES pornit. Decide doar textul dialogului: fără modul,
-   * evenimentul de încetare se scrie tot (rămâne gata dacă modulul se pornește
-   * mai târziu), dar nu „pleacă spre REGES" din aplicație, și o firmă care nu
-   * vede REGES nicăieri în meniu nu trebuie să citească despre el la concediere.
+   * Ce se întâmplă cu încetarea în REGES. Decide doar textele dialogului; evenimentul
+   * de încetare se scrie oricum în registrul local, ca să fie gata dacă modulul sau
+   * transmiterea se deschid mai târziu.
+   *  · `fara_modul` — firma nu vede REGES nicăieri, deci nu citește despre el;
+   *  · `doar_registru` — modul pornit, dar platforma n-a deschis transmiterea
+   *    (0234): încetarea NU pleacă la ITM, și omul trebuie să afle asta aici,
+   *    nu presupunând că s-a declarat;
+   *  · `transmite` — încetarea pleacă spre REGES din aplicație.
    * Separat de `hrefReges`, care cere în plus `reges:read = all` pe rolul curent.
    */
-  readonly regesActiv?: boolean;
+  readonly reges?: "fara_modul" | "doar_registru" | "transmite";
   /** `/onboarding/noua?angajat=<id>` dacă parcursurile se pot porni. */
   readonly hrefIesire?: string | null;
   readonly contractId: string;
@@ -68,6 +72,15 @@ interface Proprietati {
   readonly valabilDeLa: string;
 }
 
+const COADA_DESCRIERII =
+  "Pontajul, concediile și documentele rămân — adeverințele de vechime se emit din ele și după plecare.";
+
+const DESCRIERI: Readonly<Record<"fara_modul" | "doar_registru" | "transmite", string>> = {
+  fara_modul: `Contractul se închide la data de mai jos, iar fișa trece în arhivă și iese din efectiv. ${COADA_DESCRIERII}`,
+  doar_registru: `Contractul se închide la data de mai jos, iar fișa trece în arhivă și iese din efectiv. Încetarea se trece în registrul REGES din aplicație, dar NU pleacă la Inspecția Muncii: transmiterea nu e activată pentru firmă, deci o declarați pe calea obișnuită. ${COADA_DESCRIERII}`,
+  transmite: `Contractul se închide la data de mai jos, evenimentul de încetare pleacă spre REGES, iar fișa trece în arhivă și iese din efectiv. ${COADA_DESCRIERII}`,
+};
+
 export function DialogConcediere({
   contractId,
   numarContract,
@@ -76,7 +89,7 @@ export function DialogConcediere({
   valabilDeLa,
   hrefReges = null,
   hrefIesire = null,
-  regesActiv = false,
+  reges = "fara_modul",
 }: Proprietati) {
   const router = useRouter();
   /** Cheile obiectului sunt EXACT cele din `incetareContractSchema`. */
@@ -98,11 +111,7 @@ export function DialogConcediere({
         pictograma: <UserMinus aria-hidden="true" className="size-4" />,
       }}
       titlu="Concediați acest angajat?"
-      descriere={
-        regesActiv
-          ? "Contractul se închide la data de mai jos, evenimentul de încetare pleacă spre REGES, iar fișa trece în arhivă și iese din efectiv. Pontajul, concediile și documentele rămân — adeverințele de vechime se emit din ele și după plecare."
-          : "Contractul se închide la data de mai jos, iar fișa trece în arhivă și iese din efectiv. Pontajul, concediile și documentele rămân — adeverințele de vechime se emit din ele și după plecare."
-      }
+      descriere={DESCRIERI[reges]}
       marime="mare"
       actiune={trimite}
       mesajReusita={`${nume} a fost scos din efectiv.`}
@@ -113,7 +122,10 @@ export function DialogConcediere({
         if (hrefReges !== null) {
           arataToast({
             fel: "informativ",
-            text: "Evenimentul de încetare așteaptă transmiterea în REGES.",
+            text:
+              reges === "transmite"
+                ? "Evenimentul de încetare așteaptă transmiterea în REGES."
+                : "Încetarea e trecută în registrul REGES din aplicație, dar NU a plecat la ITM: transmiterea nu e activată. Declarați-o pe calea obișnuită.",
             actiune: {
               eticheta: "Deschide coada REGES",
               onClick: () => {

@@ -188,9 +188,9 @@ export function coadaDinContoare(c: ContoarePanou): readonly IntrareCoada[] {
    * la timp. Restul cozii întârzie o decizie internă; asta întârzie o
    * declarație către Inspecția Muncii.
    *
-   * Contorul e ZERO cât timp firma n-are credențiale — `contorRegesDeTransmis`
-   * spune de ce — deci rândul nu apare într-un modul care încă nu poate
-   * transmite nimic.
+   * Contorul e ZERO cât timp firma n-are credențiale sau transmiterea nu e
+   * deschisă de platformă (0234) — `contorRegesDeTransmis` spune de ce — deci
+   * rândul nu apare într-un modul care încă nu poate transmite nimic.
    */
   if (coada.regesDeTransmis !== null && coada.regesDeTransmis > 0) {
     intrari.push({

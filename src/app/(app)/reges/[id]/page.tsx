@@ -16,7 +16,12 @@ import {
 import { requireFeature } from "@/lib/auth/features";
 import { getPermissionMap, scopeFor } from "@/lib/auth/permissions";
 import { formatDate } from "@/lib/format/date";
-import { citesteDetaliuMesaj, idOrganizatie, type RandApel } from "@/lib/queries/reges";
+import {
+  citesteDetaliuMesaj,
+  citesteTransmiterePermisa,
+  idOrganizatie,
+  type RandApel,
+} from "@/lib/queries/reges";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { requireTenant } from "@/lib/tenant/resolve-tenant";
 import { idDinRuta } from "@/lib/rute/parametri";
@@ -71,7 +76,11 @@ export default async function PaginaMesajReges(props: { params: Promise<{ id: st
   const { id: idBrut } = await props.params;
   const id = idDinRuta(idBrut);
   const supabase = await createServerSupabase();
-  const detaliu = await citesteDetaliuMesaj(supabase, idOrganizatie(tenant), id);
+  const [detaliu, transmiterePermisa] = await Promise.all([
+    citesteDetaliuMesaj(supabase, idOrganizatie(tenant), id),
+    // 0234: fără acordul platformei, butonul „Transmite" nu se arată.
+    citesteTransmiterePermisa(supabase, idOrganizatie(tenant)),
+  ]);
   if (detaliu === null) notFound();
 
   const { mesaj, clasificare, apeluri } = detaliu;
@@ -155,7 +164,7 @@ export default async function PaginaMesajReges(props: { params: Promise<{ id: st
             Acțiuni
           </h2>
           <div className="flex flex-wrap items-start gap-3">
-            {mesaj.tip === "salariat" && poateTransmite ? (
+            {mesaj.tip === "salariat" && poateTransmite && transmiterePermisa ? (
               <ButonTransmite
                 mesajId={mesaj.id}
                 numeAngajat={mesaj.angajatNume ?? "salariat"}
@@ -163,9 +172,11 @@ export default async function PaginaMesajReges(props: { params: Promise<{ id: st
               />
             ) : (
               <span className="text-muted-foreground text-nota">
-                {mesaj.transmisibil
-                  ? "Pleacă la următoarea reconciliere."
-                  : "Așteaptă mesajul precedent."}
+                {!transmiterePermisa
+                  ? "Transmiterea către Inspecția Muncii nu e încă activată pentru firmă."
+                  : mesaj.transmisibil
+                    ? "Pleacă la următoarea reconciliere."
+                    : "Așteaptă mesajul precedent."}
               </span>
             )}
             {poateEdita ? <ButonAnuleazaMesaj mesajId={mesaj.id} /> : null}

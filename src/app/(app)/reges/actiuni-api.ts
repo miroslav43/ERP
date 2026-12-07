@@ -29,6 +29,7 @@ import {
 import { jetonValid } from "@/lib/reges/jeton";
 import { sincronizeazaNomenclatoare } from "@/lib/reges/nomenclatoare";
 import { cheamaReges, type Mediu, type RaspunsReges } from "@/lib/reges/client";
+import { citesteAcordTransmitere, MESAJ_TRANSMITERE_NEAPROBATA } from "@/lib/reges/acord";
 import { businessRule, notFound } from "@/lib/actions/errors";
 import { createAction } from "@/lib/actions/create-action";
 import type { ActionResult } from "@/lib/actions/types";
@@ -78,6 +79,12 @@ const actiunePregateste = createAction<typeof pregatesteSchema, { mesaje: number
   revalidate: RUTE,
   handler: async (ctx, input) => {
     const organizationId = idOrganizatie(ctx.tenant);
+    // 0234: nimic nu se pregătește pentru ITM fără acordul platformei. Un mesaj
+    // pus în coadă acum ar pleca singur, din ciclul de reconciliere, în ziua
+    // în care transmiterea se deschide — vechi și neverificat de nimeni.
+    if ((await citesteAcordTransmitere(createAdminSupabase(), organizationId)) === null) {
+      throw businessRule(MESAJ_TRANSMITERE_NEAPROBATA);
+    }
 
     const { data: eveniment, error } = await ctx.supabase
       .from("reges_evenimente")
@@ -142,6 +149,11 @@ const actiuneTransmite = createAction<typeof transmiteSchema, { stare: string; m
   handler: async (ctx, input) => {
     const organizationId = idOrganizatie(ctx.tenant);
     const admin = createAdminSupabase();
+    // 0234: acordul platformei, ÎNAINTE de orice altă citire. Fără el
+    // `cheamaReges` ar refuza oricum scrierea, dar abia după ce omul a așteptat
+    // jetonul și starea locală a fost atinsă.
+    const acord = await citesteAcordTransmitere(admin, organizationId);
+    if (acord === null) throw businessRule(MESAJ_TRANSMITERE_NEAPROBATA);
 
     const { data: mesaj, error } = await ctx.supabase
       .from("reges_mesaje")
@@ -249,6 +261,7 @@ const actiuneTransmite = createAction<typeof transmiteSchema, { stare: string; m
         cale: "/api/Salariat",
         metoda: "POST",
         jeton: jeton.jeton,
+        acord,
         corp: compus.mesaj,
       });
     } catch (eroare) {
@@ -584,6 +597,11 @@ const actiuneRaspundePropunerii = createAction<typeof raspundePropuneriiSchema, 
   handler: async (ctx, input) => {
     const organizationId = idOrganizatie(ctx.tenant);
     const admin = createAdminSupabase();
+    // 0234: acordul platformei, ÎNAINTE de orice altă citire. Fără el
+    // `cheamaReges` ar refuza oricum scrierea, dar abia după ce omul a așteptat
+    // jetonul și starea locală a fost atinsă.
+    const acord = await citesteAcordTransmitere(admin, organizationId);
+    if (acord === null) throw businessRule(MESAJ_TRANSMITERE_NEAPROBATA);
 
     const { data: propunere, error } = await ctx.supabase
       .from("reges_propuneri")
@@ -639,6 +657,7 @@ const actiuneRaspundePropunerii = createAction<typeof raspundePropuneriiSchema, 
       cale,
       metoda: "POST",
       jeton: jeton.jeton,
+      acord,
       parametri: { consumerId: cred.consumerId },
       corp,
     });
@@ -720,6 +739,12 @@ const actiunePropunePlecare = createAction<typeof propunePlecareSchema, { id: st
   revalidate: RUTE,
   handler: async (ctx, input) => {
     const organizationId = idOrganizatie(ctx.tenant);
+    // 0234: nimic nu se pregătește pentru ITM fără acordul platformei. Un mesaj
+    // pus în coadă acum ar pleca singur, din ciclul de reconciliere, în ziua
+    // în care transmiterea se deschide — vechi și neverificat de nimeni.
+    if ((await citesteAcordTransmitere(createAdminSupabase(), organizationId)) === null) {
+      throw businessRule(MESAJ_TRANSMITERE_NEAPROBATA);
+    }
 
     const { data: contract, error } = await ctx.supabase
       .from("employment_contracts")
@@ -886,6 +911,11 @@ const actiuneSporAngajator = createAction<typeof sporAngajatorSchema, { regesId:
   handler: async (ctx, input) => {
     const organizationId = idOrganizatie(ctx.tenant);
     const admin = createAdminSupabase();
+    // 0234: acordul platformei, ÎNAINTE de orice altă citire. Fără el
+    // `cheamaReges` ar refuza oricum scrierea, dar abia după ce omul a așteptat
+    // jetonul și starea locală a fost atinsă.
+    const acord = await citesteAcordTransmitere(admin, organizationId);
+    if (acord === null) throw businessRule(MESAJ_TRANSMITERE_NEAPROBATA);
 
     /*
      * Tipul trebuie să fie AL FIRMEI, nu unul de platformă.
@@ -934,6 +964,7 @@ const actiuneSporAngajator = createAction<typeof sporAngajatorSchema, { regesId:
       cale: CALE_SPOR_ANGAJATOR,
       metoda: "POST",
       jeton: jeton.jeton,
+      acord,
       corp: {
         denumire: tip.denumire,
         dataInceputValabilitate: `${input.dataInceputValabilitate}T00:00:00Z`,

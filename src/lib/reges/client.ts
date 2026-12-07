@@ -1,6 +1,8 @@
 // src/lib/reges/client.ts
 import "server-only";
 
+import type { AcordTransmitere } from "./acord";
+
 /**
  * Clientul HTTP pentru API-ul REGES-Online al Inspecției Muncii.
  *
@@ -52,8 +54,10 @@ export type RaspunsReges<T> =
        * `neautorizat` = 401/403, jetonul e expirat sau cheile sunt greșite.
        * `indisponibil` = 5xx, timeout, rețea. Se poate reîncerca mai târziu.
        * `neasteptat` = orice altceva, inclusiv un corp care nu e JSON.
+       * `neaprobat` = cerere care scrie în registru, fără acordul platformei
+       *   (0234). Nu a atins rețeaua; NU se reîncearcă.
        */
-      motiv: "validare" | "neautorizat" | "indisponibil" | "neasteptat";
+      motiv: "validare" | "neautorizat" | "indisponibil" | "neasteptat" | "neaprobat";
       mesaj: string;
       status: number | null;
       durataMs: number;
@@ -67,7 +71,25 @@ export type CerereReges = Readonly<{
   corp?: unknown;
   /** Parametri de query. `consumerId` trece pe aici — Swagger îl declară query, nu corp. */
   parametri?: Readonly<Record<string, string | number>>;
+  /**
+   * Acordul platformei pentru firmă (`src/lib/reges/acord.ts`). Obligatoriu
+   * pentru orice cerere care SCRIE în registrul oficial; citirile nu îl cer.
+   */
+  acord?: AcordTransmitere;
 }>;
+
+/**
+ * Cererile care doar CITESC de la ITM, fără să schimbe registrul: orice GET
+ * (profilul, nomenclatoarele) și loturile de răspunsuri — `…/ReadBatch` le
+ * citește, `…/CommitReadBatch` confirmă doar că le-am citit.
+ *
+ * Lista e a citirilor, nu a scrierilor, ca să cadă ÎNCHIS: un endpoint POST nou,
+ * neclasificat, e tratat ca scriere și cere acordul.
+ */
+export function esteDoarCitire(cerere: Pick<CerereReges, "metoda" | "cale">): boolean {
+  if (cerere.metoda === "GET") return true;
+  return /\/(Commit)?ReadBatch$/.test(cerere.cale);
+}
 
 function construiesteUrl(cerere: CerereReges): string {
   const url = new URL(cerere.cale, BAZE_API[cerere.mediu]);
@@ -178,6 +200,18 @@ async function odata<T>(cerere: CerereReges): Promise<RaspunsReges<T>> {
  * ar consuma cotă degeaba.
  */
 export async function cheamaReges<T>(cerere: CerereReges): Promise<RaspunsReges<T>> {
+  // Poarta 0234, pusă AICI fiindcă e singurul drum spre API: oricine adaugă o
+  // transmitere nouă trece prin ea, chiar dacă uită de verificarea din acțiune.
+  if (!esteDoarCitire(cerere) && cerere.acord === undefined) {
+    return {
+      ok: false,
+      motiv: "neaprobat",
+      mesaj:
+        "Transmiterea către Inspecția Muncii nu este deschisă pentru această firmă. Cererea nu a plecat.",
+      status: null,
+      durataMs: 0,
+    };
+  }
   let ultim = await odata<T>(cerere);
   for (let i = 0; i < REINCERCARI_RETEA && !ultim.ok && ultim.motiv === "indisponibil"; i += 1) {
     await asteapta(PAUZA_MS[i] ?? 1500);
