@@ -28,7 +28,7 @@ export function ListaHub({
           <span className="text-mk-text-slab text-[0.9375rem] leading-[1.6] md:col-span-8">
             {p.lead}
             {p.nota !== undefined && (
-              <span className="font-mk-date text-mk-text-slab mt-2 block text-[0.6875rem] tracking-[0.14em] uppercase">
+              <span className="text-mk-accent mt-2 block text-[0.875rem] font-semibold">
                 {p.nota}
               </span>
             )}

@@ -6,12 +6,16 @@ import type { ContinutLanding } from "@/content/landing/tipuri";
 import { Sigla } from "@/components/sigla";
 
 /**
- * Antetul.
+ * Antetul, pe toate paginile publice.
+ *
+ * Din 21 oct 2026: alb, cu un singur buton plin — „Creează cont”, în culoarea
+ * accentului, aceeași ca pe toate celelalte butoane principale ale sitului.
+ * „Autentificare” e o legătură simplă: cine are cont știe unde să caute, iar
+ * două butoane pline unul lângă altul se luau la întrecere. Butonul principal
+ * se vede și pe telefon — până acum acolo rămânea doar „Meniu”.
  *
  * Meniul de pe ecran mic e un `<details>` nativ: se deschide fără JavaScript, e
  * navigabil de la tastatură din construcție și nu cere nicio stare de client.
- * Butonul „Autentificare" e SINGURUL element navy de pe toată pagina — ușa,
- * vopsită în culoarea camerei în care duce.
  */
 export function Antet({ text, acasa }: { text: ContinutLanding; acasa: string }) {
   const navigare = text.antet.navigare;
@@ -19,42 +23,40 @@ export function Antet({ text, acasa }: { text: ContinutLanding; acasa: string })
   return (
     <header
       data-tipar="ascunde"
-      className="border-mk-rigla bg-mk-hartie/95 sticky top-0 z-40 border-b backdrop-blur"
+      className="border-mk-liniatura bg-mk-hartie/90 sticky top-0 z-40 border-b backdrop-blur-md"
     >
-      <div className="max-w-mk mx-auto flex h-16 w-full items-center justify-between gap-4 px-[clamp(1rem,4vw,2.5rem)]">
+      <div className="max-w-mk mx-auto flex h-16 w-full items-center justify-between gap-4 px-[clamp(1rem,4vw,2.5rem)] lg:h-[4.5rem]">
         <Link
           href={acasa}
-          className="flex items-center gap-2.5"
+          className="flex min-h-11 items-center"
           aria-label={`Administrativo — ${text.limba === "ro" ? "pagina principală" : "home"}`}
         >
           {/*
             Sigla din `docs/comercial/sigla/`, aceeași ca pe materialele tipărite.
-            Până pe 7 oct 2026 aici stăteau barele din `icon.tsx` și numele scris
-            cu fontul titlurilor. `aria-label`-ul e pe legătură, deci sigla nu-l
-            mai repetă.
+            `aria-label`-ul e pe legătură, deci sigla nu-l mai repetă.
           */}
-          <Sigla clasa="text-mk-sigla h-4 w-auto sm:h-[18.5px]" />
+          <Sigla clasa="text-mk-sigla h-[15px] w-auto sm:h-[18.5px]" />
         </Link>
 
         <nav
           aria-label={text.limba === "ro" ? "Navigare principală" : "Main navigation"}
-          className="hidden items-center gap-7 lg:flex"
+          className="hidden items-center gap-1 lg:flex"
         >
           {navigare.map((legatura) => (
             <a
               key={legatura.href}
               href={legatura.href}
-              className="hover:text-mk-text-slab text-[0.875rem] transition-colors"
+              className="text-mk-text-slab hover:bg-mk-suprafata hover:text-mk-text rounded-lg px-3 py-2 text-[0.9375rem] font-medium transition-colors"
             >
               {legatura.eticheta}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1 sm:gap-2">
           <Link
             href={text.cealaltaLimba.href}
-            className="font-mk-date text-mk-text-slab hover:text-mk-text px-1 text-[0.6875rem] tracking-[0.14em] uppercase transition-colors"
+            className="text-mk-text-slab hover:text-mk-text hidden min-h-11 items-center px-2 text-[0.875rem] font-medium transition-colors sm:inline-flex"
           >
             {text.cealaltaLimba.eticheta}
           </Link>
@@ -67,52 +69,69 @@ export function Antet({ text, acasa }: { text: ContinutLanding; acasa: string })
           */}
           <a
             href={RUTA_AUTENTIFICARE}
-            className="bg-mk-usa text-mk-usa-text hidden h-10 items-center rounded px-4 text-[0.9375rem] font-medium transition-opacity hover:opacity-90 sm:inline-flex"
+            className="text-mk-text hover:bg-mk-suprafata hidden min-h-11 items-center rounded-lg px-3 text-[0.9375rem] font-medium transition-colors md:inline-flex"
           >
             {text.antet.autentificare}
           </a>
           <Link
             href={text.hero.ctaPrimar.href}
             data-umami-event="cta-antet"
-            className="bg-mk-cerneala text-mk-text-inv hidden h-10 items-center rounded px-4 text-[0.9375rem] font-medium transition-opacity hover:opacity-90 md:inline-flex"
+            className="bg-mk-accent hover:bg-mk-accent-apasat inline-flex h-11 items-center rounded-lg px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-white transition-colors"
           >
             {text.antet.demo}
           </Link>
 
-          <details className="relative lg:hidden">
-            <summary className="border-mk-rigla font-mk-date flex h-11 cursor-pointer list-none items-center rounded border px-3 text-[0.6875rem] tracking-[0.14em] uppercase">
-              {text.antet.meniu}
+          <details className="group relative lg:hidden">
+            <summary className="hover:bg-mk-suprafata flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-lg [&::-webkit-details-marker]:hidden">
+              <span className="sr-only">{text.antet.meniu}</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none">
+                <path
+                  className="group-open:hidden"
+                  d="M4 7h16M4 12h16M4 17h16"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                />
+                <path
+                  className="hidden group-open:block"
+                  d="M6 6l12 12M18 6L6 18"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                />
+              </svg>
             </summary>
-            <div className="border-mk-rigla bg-mk-hartie absolute top-12 right-0 z-50 w-64 border p-4 shadow-lg">
+            <div className="border-mk-liniatura bg-mk-hartie mk-ridicat fixed inset-x-3 top-[4.25rem] z-50 rounded-2xl border p-3 sm:absolute sm:inset-x-auto sm:top-14 sm:right-0 sm:w-72">
               <nav aria-label={text.antet.meniu}>
                 {/*
-                  `py-2` pe fiecare legătură, nu `space-y-3` pe listă: spațiul dintre
-                  rânduri nu se poate atinge. Cu el, ținta avea 22,5 px — sub cei
-                  24 ceruți de WCAG 2.5.8 (auditul din 23 sept 2026).
+                  Fiecare legătură are cel puțin 44 px înălțime: spațiul dintre
+                  rânduri nu se poate atinge (auditul din 23 sept 2026).
                 */}
-                <ul className="space-y-1">
+                <ul>
                   {navigare.map((legatura) => (
                     <li key={legatura.href}>
-                      <a href={legatura.href} className="block py-2 text-[0.9375rem]">
+                      <a
+                        href={legatura.href}
+                        className="hover:bg-mk-suprafata flex min-h-11 items-center rounded-lg px-3 text-[1rem] font-medium"
+                      >
                         {legatura.eticheta}
                       </a>
                     </li>
                   ))}
-                  <li className="border-mk-rigla/40 border-t pt-2">
+                  <li className="border-mk-liniatura mt-2 border-t pt-2">
                     <a
                       href={RUTA_AUTENTIFICARE}
-                      className="block py-2 text-[0.9375rem] font-medium"
+                      className="hover:bg-mk-suprafata flex min-h-11 items-center rounded-lg px-3 text-[1rem] font-medium"
                     >
                       {text.antet.autentificare}
                     </a>
                   </li>
                   <li>
                     <Link
-                      href={text.hero.ctaPrimar.href}
-                      data-umami-event="cta-antet"
-                      className="block py-2 text-[0.9375rem] font-medium"
+                      href={text.cealaltaLimba.href}
+                      className="text-mk-text-slab hover:bg-mk-suprafata flex min-h-11 items-center rounded-lg px-3 text-[1rem]"
                     >
-                      {text.antet.demo}
+                      {text.limba === "ro" ? "English" : "Română"}
                     </Link>
                   </li>
                 </ul>

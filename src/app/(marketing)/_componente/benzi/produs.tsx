@@ -74,9 +74,7 @@ export function BandaModule({ text }: ProprietatiBanda) {
     >
       {text.module.grupuri.map((grup) => (
         <section key={grup.cheie} className="mt-12 first:mt-10">
-          <h3 className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
-            {grup.titlu}
-          </h3>
+          <h3 className="text-mk-accent text-[0.875rem] font-semibold">{grup.titlu}</h3>
           <Registru>
             {grup.module.map((modul) => (
               <RandRegistru

@@ -13,9 +13,7 @@ export function PeAcelasiSubiect({ legaturi }: { legaturi: readonly Legatura[] |
   if (legaturi === undefined || legaturi.length === 0) return null;
   return (
     <div className="mt-10">
-      <p className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
-        Pe același subiect
-      </p>
+      <p className="text-mk-accent text-[0.875rem] font-semibold">Pe același subiect</p>
       <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
         {legaturi.map((l) => (
           <li key={l.href}>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { RO } from "@/content/landing/ro";
 import type { AntetPagina } from "@/content/landing/tipuri";
 
+import { Supratitlu } from "./banda";
 import { JsonLd } from "./json-ld";
 import { type Firimitura, nodFirimituri } from "./noduri-json-ld";
 
@@ -63,7 +64,11 @@ export function Firimituri({
                   <span aria-current="page">{f.eticheta}</span>
                 ) : (
                   <>
-                    <Link href={f.href} className="underline-offset-4 hover:underline">
+                    {/* 44 px de țintă pe telefon (refacerea din 21 oct 2026). */}
+                    <Link
+                      href={f.href}
+                      className="inline-flex min-h-11 items-center underline-offset-4 hover:underline sm:min-h-0"
+                    >
                       {f.eticheta}
                     </Link>
                     <span aria-hidden="true">/</span>
@@ -78,6 +83,13 @@ export function Firimituri({
   );
 }
 
+/**
+ * Scara H1-ului de pagină secundară (21 oct 2026). Mai mică decât cea a paginii
+ * de start, ca un titlu de pagină secundară să nu concureze cu eroul.
+ */
+export const TITLU_PAGINA =
+  "font-mk-display text-[clamp(2.125rem,4.6vw,3.5rem)] leading-[1.04] font-semibold tracking-[-0.03em] text-balance";
+
 export function AntetSecundar({
   text,
   cta = RO.hero.ctaPrimar,
@@ -88,23 +100,19 @@ export function AntetSecundar({
   firimituri?: readonly Firimitura[] | undefined;
 }) {
   return (
-    <section className="bg-mk-hartie text-mk-text">
-      <div className="max-w-mk mx-auto w-full px-[clamp(1rem,4vw,2.5rem)] pt-16 pb-12 sm:pt-24">
+    <section className="bg-mk-suprafata text-mk-text">
+      <div className="max-w-mk mx-auto w-full px-[clamp(1rem,4vw,2.5rem)] pt-10 pb-14 sm:pt-14 sm:pb-20">
         {firimituri !== undefined && <Firimituri firimituri={firimituri} />}
-        <p className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
-          {text.supratitlu}
-        </p>
-        <h1 className="font-mk-display mt-6 max-w-[20ch] text-[clamp(2.25rem,4.8vw,3.75rem)] leading-[1] font-semibold tracking-[-0.02em] text-balance">
-          {text.titlu}
-        </h1>
-        <p className="text-mk-text-slab mt-6 max-w-[62ch] text-[1.0625rem] leading-[1.6] text-pretty">
+        <Supratitlu>{text.supratitlu}</Supratitlu>
+        <h1 className={`${TITLU_PAGINA} mt-4 max-w-[22ch]`}>{text.titlu}</h1>
+        <p className="text-mk-text-slab mt-5 max-w-[60ch] text-[1.125rem] leading-[1.6] text-pretty">
           {text.lead}
         </p>
         {cta !== null && (
           <Link
             href={cta.href}
             data-umami-event="cta-antet-secundar"
-            className="bg-mk-cerneala text-mk-text-inv mt-8 inline-flex h-12 items-center rounded px-6 text-[0.9375rem] font-medium transition-opacity hover:opacity-90"
+            className="bg-mk-accent hover:bg-mk-accent-apasat mt-8 inline-flex h-12 items-center rounded-lg px-6 text-[0.9375rem] font-semibold text-white transition-colors"
           >
             {cta.eticheta}
           </Link>

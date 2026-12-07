@@ -109,7 +109,7 @@ export function BandaConformitate({ text }: ProprietatiBanda) {
             }
           />
           <div className="mt-8">
-            <h3 className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
+            <h3 className="text-mk-accent text-[0.875rem] font-semibold">
               {text.conformitate.retentieTitlu}
             </h3>
             <dl className="border-mk-rigla/40 mt-3 border-t">
@@ -186,7 +186,7 @@ export function BandaVerticale({ text }: ProprietatiBanda) {
             titlu={domeniu.titlu}
             text={domeniu.text}
             dreapta={
-              <p className="font-mk-date text-mk-text-slab mt-3 text-[0.6875rem] tracking-[0.06em] uppercase">
+              <p className="text-mk-accent mt-3 text-[0.875rem] font-semibold">
                 {domeniu.module.join(" · ")}
               </p>
             }
@@ -210,9 +210,7 @@ export function BandaComparatie({ text }: ProprietatiBanda) {
     >
       <div className="border-mk-rigla/40 mt-10 border-t">
         <div className="border-mk-rigla/40 hidden border-b py-3 sm:grid sm:grid-cols-2 sm:gap-10">
-          <p className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
-            {text.comparatie.capAzi}
-          </p>
+          <p className="text-mk-accent text-[0.875rem] font-semibold">{text.comparatie.capAzi}</p>
           <p className="font-mk-date border-mk-rigla/40 text-[0.6875rem] font-medium tracking-[0.14em] uppercase sm:border-l sm:pl-10">
             {text.comparatie.capNoi}
           </p>

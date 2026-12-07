@@ -1031,10 +1031,13 @@ describe("un singur adevăr pe tot site-ul", () => {
     }
   });
 
-  it("publicul e același peste tot: firme cu 5–50 de angajați", async () => {
+  it("publicul e același peste tot: firme cu 10–150 de angajați", async () => {
     // Titlul, meta, eroul și llms.txt spuneau 5–50; lead-ul paginii de start
-    // spunea „douăzeci până la două sute de oameni”.
-    const altPublic = /dou[ăa] sute de oameni|two hundred people/i;
+    // spunea „douăzeci până la două sute de oameni”. Din 21 oct 2026 publicul e
+    // cel din `docs/comercial/grup-tinta.md` — 10–150, firmele cu birou — iar
+    // garda prinde și vechiul 5–50, rămas în urmă undeva.
+    const altPublic =
+      /dou[ăa] sute de oameni|two hundred people|\b5\s*[–-]\s*50\b|cinci până la cincizeci|five to fifty/i;
     for (const [sursa, text] of await textLivrat()) {
       expect(altPublic.test(text), `${sursa}: „${text.slice(0, 120)}”`).toBe(false);
     }

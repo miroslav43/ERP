@@ -145,7 +145,7 @@ export default async function PaginaAdeverintaSalariat({ searchParams }: Proprie
             <button
               type="submit"
               data-umami-event="adeverinta-genereaza"
-              className="bg-mk-cerneala text-mk-text-inv inline-flex h-11 w-full items-center justify-center rounded px-5 text-[0.9375rem] font-medium transition-opacity hover:opacity-90"
+              className="bg-mk-accent hover:bg-mk-accent-apasat inline-flex h-11 w-full items-center justify-center rounded-lg px-5 text-[0.9375rem] font-semibold text-white transition-colors"
             >
               Completează adeverința
             </button>

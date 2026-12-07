@@ -141,7 +141,7 @@ export function RandarePaginaLege({
         <Link
           href={RO.hero.ctaPrimar.href}
           data-umami-event="cta-dupa-raspuns"
-          className="bg-mk-cerneala text-mk-text-inv mt-6 inline-flex h-12 items-center rounded px-6 text-[0.9375rem] font-medium transition-opacity hover:opacity-90"
+          className="bg-mk-accent hover:bg-mk-accent-apasat mt-6 inline-flex h-12 items-center rounded-lg px-6 text-[0.9375rem] font-semibold text-white transition-colors"
         >
           {RO.hero.ctaPrimar.eticheta}
         </Link>
@@ -149,9 +149,7 @@ export function RandarePaginaLege({
             cine caută o subsecțiune anume sare direct la ea (auditul din 7 oct
             2026). `<a>`, nu `<Link>`: e salt în aceeași pagină. */}
         <nav aria-label="Cuprins" className="mt-10 max-w-[68ch]">
-          <p className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
-            Pe pagina asta
-          </p>
+          <p className="text-mk-accent text-[0.875rem] font-semibold">Pe pagina asta</p>
           <ol className="mt-3 space-y-2">
             {cuprins.map((c) => (
               <li key={c.id}>
@@ -364,7 +362,7 @@ export function RandarePaginaLege({
           <Link
             href={RO.hero.ctaPrimar.href}
             data-umami-event="cta-pagina-lege"
-            className="bg-mk-cerneala text-mk-text-inv inline-flex h-12 items-center rounded px-6 text-[0.9375rem] font-medium transition-opacity hover:opacity-90"
+            className="bg-mk-accent hover:bg-mk-accent-apasat inline-flex h-12 items-center rounded-lg px-6 text-[0.9375rem] font-semibold text-white transition-colors"
           >
             {RO.hero.ctaPrimar.eticheta}
           </Link>
@@ -377,9 +375,7 @@ export function RandarePaginaLege({
         </div>
         {text.surse !== undefined && (
           <div className="mt-10">
-            <p className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
-              Textele de lege
-            </p>
+            <p className="text-mk-accent text-[0.875rem] font-semibold">Textele de lege</p>
             <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
               {text.surse.map((s) => (
                 <li key={s.href}>

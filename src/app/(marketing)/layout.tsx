@@ -1,6 +1,6 @@
 // src/app/(marketing)/layout.tsx
 import type { Metadata, Viewport } from "next";
-import { Fira_Mono, Fira_Sans_Condensed } from "next/font/google";
+import { Fira_Mono, Instrument_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { ADRESA_SITE } from "@/content/landing/contact";
@@ -21,13 +21,23 @@ import { IMAGINE_DISTRIBUIRE, OG_COMUN } from "./_componente/metadate";
  * linie de layout: U+0219 și U+021B au glife PROPRII, distincte de variantele
  * cu sedilă U+015F/U+0163, iar în Fira glifa se numește chiar `scommaaccent`.
  *
+ * Titlurile sunt în Instrument Sans din 21 oct 2026 (înainte: Fira Sans
+ * Condensed). Un grotesc lat, cu deschideri mari, care stă lângă Inter-ul
+ * textului fără să se confunde cu el: Inter e pentru citit, Instrument pentru
+ * titluri. Glifele ș/ț cu virgulă (U+0219/U+021B) au fost verificate în
+ * randare înainte de livrare, la fel ca la Fira. Fira Mono rămâne DOAR pentru
+ * cifrele tabelare din foaia de pontaj și din tabelul de prețuri.
+ *
  * `preload` doar pe titlu: H1-ul e cel mai mare element de text al paginii,
  * deci elementul care decide LCP-ul.
  */
-const firaCondensed = Fira_Sans_Condensed({
+const instrument = Instrument_Sans({
+  // O singură greutate: fiecare în plus înseamnă încă două fișiere preîncărcate
+  // (latin + latin-ext), care concurează cu captura din erou pentru lățimea de
+  // bandă a telefonului — măsurat pe 21 oct 2026, Slow 4G.
   weight: "600",
   subsets: ["latin", "latin-ext"],
-  variable: "--font-fira-condensed",
+  variable: "--font-instrument",
   display: "swap",
   preload: true,
 });
@@ -82,13 +92,13 @@ export const metadata: Metadata = {
 /**
  * Rădăcina declară `themeColor: "#0F1E3D"`, navy-ul aplicației. Fără
  * suprascrierea de aici, prima imagine pe telefon ar fi o bară de browser navy
- * lipită de un antet aproape alb.
+ * lipită de un antet alb.
  */
-export const viewport: Viewport = { themeColor: "#ECEFEC" };
+export const viewport: Viewport = { themeColor: "#FFFFFF" };
 
 export default function LayoutMarketing({ children }: { children: ReactNode }) {
   return (
-    <div className={`${firaCondensed.variable} ${firaMono.variable} mk bg-mk-hartie text-mk-text`}>
+    <div className={`${instrument.variable} ${firaMono.variable} mk bg-mk-hartie text-mk-text`}>
       {/*
         Stă pe LAYOUT, nu pe pagina de start: identitatea firmei și a sitului sunt
         aceleași pe toate paginile publice, iar o pagină nouă le primește fără să

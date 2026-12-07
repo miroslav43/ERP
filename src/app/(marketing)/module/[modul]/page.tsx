@@ -199,9 +199,7 @@ export default async function PaginaModul({ params }: Proprietati) {
           nu scris a doua oară.
         */}
         <div className="border-mk-rigla mt-12 border-t pt-6">
-          <p className="font-mk-date text-mk-text-slab text-[0.6875rem] tracking-[0.14em] uppercase">
-            Cât costă
-          </p>
+          <p className="text-mk-accent text-[0.875rem] font-semibold">Cât costă</p>
           <p className="mt-3 text-[1.0625rem] leading-[1.6]">
             {inNucleu ? (
               // Cifra, nu doar „vine în nucleu": cele patru module de bază erau singurele

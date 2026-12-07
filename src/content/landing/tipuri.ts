@@ -57,15 +57,22 @@ export type ContinutLanding = Readonly<{
     /** Eticheta dinaintea numărului de telefon, scris din `CONTACT`, nu de mână. */
     suna: string;
     /**
-     * Fraza dintre butoane și foaie: spune ce e tabelul de dedesubt. Fără ea,
-     * foaia era un tabel dens cu date fictive, fără legătură cu titlul.
+     * Textele alternative ale celor două ecrane reale din erou (21 oct 2026):
+     * aplicația în browser și portalul angajatului pe telefon. Ce se vede, nu
+     * ce e.
      */
-    punteFoaie: string;
-    /** Butonul care oprește videoclipul din fundalul eroului (WCAG 2.2.2). */
-    video: Readonly<{ opreste: string; porneste: string }>;
+    ecranAlt: string;
+    telefonAlt: string;
+    /** Ecranul viu, fără cont — al treilea drum, după cont și demonstrație. */
+    demo: Legatura;
   }>;
 
   foaie: Readonly<{
+    /**
+     * Fraza de deasupra foii: spune ce e tabelul. Până pe 21 oct 2026 stătea în
+     * erou (`hero.punteFoaie`); foaia s-a mutat pe `/comparatie/excel`.
+     */
+    punte: string;
     eticheta: string;
     subtitlu: string;
     capAngajat: string;
@@ -96,7 +103,26 @@ export type ContinutLanding = Readonly<{
     supratitlu: string;
     titlu: string;
     lead: string;
-    scene: readonly Readonly<{ titlu: string; text: string }>[];
+    /**
+     * `artefact`: obiectul din scenă — numele fișierului, mesajul, ștampila —
+     * desenat deasupra titlului. E ce recunoaște patronul înainte să citească.
+     */
+    scene: readonly Readonly<{ artefact: string; titlu: string; text: string }>[];
+  }>;
+
+  /**
+   * „Cum se leagă”, pe pagina de start (21 oct 2026): o singură cerere de
+   * concediu urmărită prin aplicație, în patru opriri. E diferența față de un
+   * program doar de pontaj și trebuie să se VADĂ, nu să se citească.
+   *
+   * `stare` e eticheta mică din schița fiecărei opriri — ce ar arăta ecranul.
+   */
+  flux: Readonly<{
+    supratitlu: string;
+    titlu: string;
+    lead: string;
+    pasi: readonly Readonly<{ eticheta: string; titlu: string; text: string; stare: string }>[];
+    demo: Legatura;
   }>;
 
   platforma: Readonly<{
@@ -241,14 +267,16 @@ export type ContinutLanding = Readonly<{
     supratitlu: string;
     titlu: string;
     lead: string;
+    /**
+     * Din 21 oct 2026: un card pe rezultat, cu o singură frază. Detaliile —
+     * punctele, articolele de lege — stau pe pagina modulului, unde duce cardul.
+     */
     randuri: readonly Readonly<{
       captura: FeatureKey | "telefon" | null;
       /** Textul alternativ al capturii: ce se vede, nu ce e. */
       descriereCaptura: string;
-      eticheta: string;
       titlu: string;
       text: string;
-      puncte: readonly string[];
       legatura: Legatura;
       /** Ecranul viu, fără cont (`/vitrina/...`), unde există unul. */
       demo?: Legatura;
@@ -259,19 +287,10 @@ export type ContinutLanding = Readonly<{
         sursa: string;
       }>;
     }>[];
-    /**
-     * Restul modulelor, ca grilă de legături. Lista NU se scrie aici: se
-     * generează din catalog, ca pagina de start să trimită la FIECARE pagină de
-     * modul (vezi testul din `continut.test.ts`). Până pe 2 oct 2026 nu trimitea
-     * la niciuna, iar Google amâna paginile aflate la două clicuri de ea.
-     */
-    restTitlu: string;
+    /** Catalogul complet stă pe `/module`; aici, doar drumul spre el. */
     legaturaModule: Legatura;
-    /** Sub fiecare captură: că e aplicația reală, cu o firmă inventată. */
+    /** Sub capturi: că e aplicația reală, cu o firmă inventată. */
     notaCaptura: string;
-    /** Completează eticheta butonului de mărire: „<descriere> — <mareste>”. */
-    mareste: string;
-    inchide: string;
   }>;
 
   /** Cine folosește aplicația și ce câștigă fiecare — patronul, HR, contabilul, angajatul. */
@@ -296,6 +315,10 @@ export type ContinutLanding = Readonly<{
     titlu: string;
     lead: string;
     unelte: readonly Readonly<{ titlu: string; text: string; formate: string; href: string }>[];
+    /** Butonul de pe cardul calculatorului, prima unealtă. */
+    butonPrimul: string;
+    /** Titlul listei cu uneltele fără card. */
+    alteleTitlu: string;
     ghiduriTitlu: string;
     ghiduri: readonly Legatura[];
     legaturaToate: Legatura;
@@ -311,6 +334,24 @@ export type ContinutLanding = Readonly<{
    * stau doar promisiuni pe care le putem ține azi — fiecare are deja acoperire
    * în altă pagină a sitului.
    */
+  /**
+   * Prețul pe scurt, pe pagina de start: o cifră, ce include, drumul spre
+   * `/preturi`. Cifrele NU stau aici — vin din `preturi.ts`.
+   */
+  pretScurt: Readonly<{
+    supratitlu: string;
+    titlu: string;
+    /** Sub cifră: „pe lună, pentru toată firma…”. */
+    pentru: string;
+    include: readonly string[];
+    /** Înaintea celui mai mic preț de modul, calculat din `PRETURI_MODULE`. */
+    moduleDeLa: string;
+    legatura: Legatura;
+  }>;
+
+  /** Ultimul îndemn de pe pagina de start, după întrebări. */
+  final: Readonly<{ titlu: string; text: string }>;
+
   promisiuni: Readonly<{
     supratitlu: string;
     titlu: string;
@@ -430,8 +471,6 @@ export type ContinutLanding = Readonly<{
     contactTitlu: string;
     copyright: string;
     notaDiacritice: string;
-    /** Proveniența videoclipului din erou. Autorul nu cere credit; licența YouTube e CC BY. */
-    creditVideo: string;
   }>;
 
   /**

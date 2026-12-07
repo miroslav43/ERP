@@ -73,7 +73,7 @@ export default function PaginaTermeni() {
         <h1 className="font-mk-display text-[clamp(2rem,4vw,3rem)] leading-[1.04] font-semibold tracking-[-0.02em]">
           Termeni și condiții
         </h1>
-        <p className="font-mk-date text-mk-text-slab mt-4 text-[0.6875rem] tracking-[0.14em] uppercase">
+        <p className="text-mk-accent mt-4 text-[0.875rem] font-semibold">
           Versiunea {VERSIUNE_TERMENI} · {DATA_TERMENI}
         </p>
 

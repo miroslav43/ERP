@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { RO } from "@/content/landing/ro";
 
-import { BandaProdus } from "./benzi/acasa";
+import { BandaCeFace } from "./benzi/acasa";
 import { InMana } from "./in-mana";
 import { PrinGeam } from "./prin-geam";
 
@@ -29,8 +29,10 @@ describe("preîncărcările paginilor publice", () => {
   const faraCapturi = (html: string) =>
     expect(html.match(/<link[^>]*rel="preload"[^>]*capturi\/[^>]*>/g) ?? []).toEqual([]);
 
-  it("banda de produs de pe pagina de start nu preîncarcă nicio captură", () => {
-    faraCapturi(renderToString(<BandaProdus text={RO} />));
+  it("banda „Ce face” de pe pagina de start nu preîncarcă nicio captură", () => {
+    // Din 21 oct 2026 capturile pagina de start stau în carduri, sub pliu și
+    // leneșe. Singura captură prioritară e cea din erou, care E elementul LCP.
+    faraCapturi(renderToString(<BandaCeFace text={RO} />));
   });
 
   it("banda cu o captură preîncarcă doar captura vizibilă, nu dublura din fereastra de mărire", () => {

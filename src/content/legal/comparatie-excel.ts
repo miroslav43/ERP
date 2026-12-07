@@ -2,7 +2,7 @@
  * Conținutul paginii `/comparatie/excel`.
  *
  * ── DE CE ARE PAGINĂ PROPRIE ──────────────────────────────────────────────
- * „Pontaj în Excel" e felul în care lucrează majoritatea firmelor de 5-50 de
+ * „Pontaj în Excel" e felul în care lucrează majoritatea firmelor de 10–150 de
  * oameni, deci e concurentul real — nu celelalte programe. Cine caută asta nu
  * caută un produs, caută un răspuns la întrebarea „chiar merită să schimb?".
  *

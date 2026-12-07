@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { RO } from "@/content/landing/ro";
 
 import { AntetSecundar } from "../_componente/antet-secundar";
+import { BandaSiguranta } from "../_componente/benzi/comercial";
 import { BandaConformitate, BandaIzolare } from "../_componente/benzi/incredere";
 import { Cadru } from "../_componente/cadru";
 import { metadatePagina } from "../_componente/metadate";
@@ -34,6 +35,9 @@ export default function PaginaIncredere() {
           { eticheta: "Securitatea datelor", href: "/incredere" },
         ]}
       />
+      {/* Varianta pe scurt, pentru patron, mutată de pe pagina de start pe
+          21 oct 2026; dedesubt, varianta tehnică. */}
+      <BandaSiguranta text={RO} />
       <BandaIzolare text={RO} />
       <BandaConformitate text={RO} />
     </Cadru>

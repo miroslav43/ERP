@@ -20,7 +20,7 @@ export const EN: ContinutLanding = {
   meta: {
     // Vezi nota din `ro.ts`: sub 60 de caractere, marca scoasă din față, termenul
     // căutat și dimensiunea firmei în locul ei.
-    titlu: "Time tracking and HR for companies with 5–50 employees",
+    titlu: "Time tracking and HR for companies with 10–150 employees",
     descriere:
       "Clocking in by phone, leave and personnel files: 149 lei a month for up to 20 employees, first month free. REGES-ONLINE reporting, 39 lei a month more.",
   },
@@ -40,21 +40,24 @@ export const EN: ContinutLanding = {
   },
 
   hero: {
-    // Vezi nota din `ro.ts` (6 oct 2026): titlul spune ce se schimbă pentru cele
-    // două capete ale lunii, iar a doua acțiune duce la un om, nu la preț.
-    supratitlu: "Time tracking and HR · for companies with 5–50 employees",
-    titlu: "Your people clock in from their phones. You\u00a0close the month without spreadsheets.",
-    lead: "Start and end times land on the monthly attendance sheet by themselves, approved leave comes off the balance, and contracts go to REGES-ONLINE, the Labour Inspectorate's register, straight from the app. The daily working-time record Romanian law requires, kept up to date in one account.",
+    // Vezi nota din `ro.ts` (21 oct 2026): ce ține aplicația și de ce scapi.
+    supratitlu: "Time tracking and HR for companies with 10–150 employees",
+    titlu: "Attendance, leave and REGES filings, without spreadsheets or chat threads.",
+    lead: "Your people clock in and request leave from their phones. You approve in one click, and the leave lands on the attendance sheet and in the payroll calculation by itself.",
     ctaPrimar: { eticheta: "Create an account · first month free", href: "/inregistrare" },
     ctaSecundar: { eticheta: "Book a demo", href: "/cere-demo" },
     asigurari: ["No card to sign up", "No setup fee", "Nothing to install"],
-    suna: "A person answers at",
-    video: { opreste: "Pause video", porneste: "Play video" },
-    punteFoaie:
-      "This is what the month looks like at the end: what people clocked on their phones, gathered on the monthly attendance sheet. Leave and public holidays are already on it, and the totals add up across the rows and down the columns.",
+    suna: "Or call, a person answers:",
+    ecranAlt:
+      "The month's attendance for the whole team, day by day, in Administrativo, open in a browser, in Romanian.",
+    telefonAlt:
+      "The employee portal on a phone, in Romanian: this month's pay, the clock-in button and a to-do list.",
+    demo: { eticheta: "Try the leave screen, no account", href: "/vitrina/leave" },
   },
 
   foaie: {
+    punte:
+      "This is what the month looks like at the end: what people clocked on their phones, gathered on the monthly attendance sheet. Leave and public holidays are already on it, and the totals add up across the rows and down the columns.",
     eticheta: "Monthly attendance sheet",
     subtitlu: "Sample. The names are invented, the month is real.",
     capAngajat: "Employee",
@@ -108,22 +111,58 @@ export const EN: ContinutLanding = {
 
   realitatea: {
     supratitlu: "Monday morning",
-    titlu: "You are not missing procedures. You are missing the place they live in.",
-    lead: "Companies of five to fifty people already have rules. The trouble is that the rules live in three files, two phones and one person's head.",
+    titlu: "The rules exist. They just live in three files and two phones.",
+    lead: "One person runs all the admin and stitches it together by hand, every month.",
     scene: [
       {
-        titlu: "Attendance is a file called timesheet_final_v3_ok",
-        text: "Someone fills it in, someone else corrects it, and by the end of the month nobody knows which version went to accounting. When the row totals disagree with the column totals, the error is hunted by eye.",
+        artefact: "timesheet_final_v3_ok.xlsx",
+        titlu: "Attendance is in a spreadsheet",
+        text: "By the end of the month nobody knows which version went to accounting.",
       },
       {
-        titlu: "Leave requests are in a chat thread",
-        text: "Approval is an “ok” typed at nine in the evening. Eight months later, when the employee asks how many days are left, the answer is reconstructed from memory and from messages that deleted themselves.",
+        artefact: "“ok, approved” · 21:47",
+        titlu: "Leave is in a chat thread",
+        text: "Eight months later, the balance is rebuilt from messages that deleted themselves.",
       },
       {
-        titlu: "Deadlines surface during an inspection",
-        text: "Safety briefing records, occupational medicine, vehicle inspection, fire extinguisher checks. Each has a due date, none has a place that warns you. You find out it expired from the inspector.",
+        artefact: "Safety briefing · expired",
+        titlu: "Deadlines surface at the inspection",
+        text: "Safety training, occupational medicine, vehicle checks: each has a due date, none has a place that warns you.",
       },
     ],
+  },
+
+  flux: {
+    supratitlu: "How it connects",
+    titlu: "Approve once. The rest fills itself in.",
+    lead: "That is the difference from a time-tracking-only tool: what goes in once reaches everywhere it is needed.",
+    pasi: [
+      {
+        eticheta: "The request",
+        titlu: "Ana asks for three days off",
+        text: "From her phone, with the days left shown on the spot.",
+        stare: "Approved by manager",
+      },
+      {
+        eticheta: "Attendance",
+        titlu: "The days appear on the month's sheet",
+        text: "As leave days, without anyone copying them over.",
+        stare: "Leave · 14–16 October",
+      },
+      {
+        eticheta: "Payroll",
+        titlu: "The closed month goes into the calculation",
+        text: "The month's hours and leave reach payroll without being retyped.",
+        stare: "Ready for the accountant",
+      },
+      {
+        eticheta: "REGES-ONLINE",
+        titlu: "The filing is prepared",
+        text: "When the leave suspends the contract, unpaid leave for example, the message for the register is ready, with its deadline.",
+        stare: "Due: the day before",
+      },
+    ],
+    demo: { eticheta: "Try the leave screen, no account", href: "/vitrina/leave" },
   },
 
   platforma: {
@@ -779,119 +818,85 @@ export const EN: ContinutLanding = {
   // doar acolo, iar eticheta o spune, ca cititorul să nu fie surprins.
   produs: {
     supratitlu: "What it does",
-    titlu: "Five things you stop doing by hand",
-    lead: "The screenshots come from the real application, on an invented company. What you see here you also see in a demo, moving.",
+    titlu: "What you stop doing by hand",
+    lead: "Screenshots from the real application, on an invented company. Each card leads to the page with every detail.",
     randuri: [
       {
         captura: "telefon",
         descriereCaptura:
           "The employee portal on a phone, in Romanian: this month's pay, the clock-in button and a to-do list.",
-        eticheta: "Time tracking · Labour Code art. 119",
-        titlu: "Clocking in happens on the phone, with no app to install",
-        text: "People open an address in the browser and tap “clock in” and “clock out”. The time recorded is the official time, not the one shown on their phone. You can put a QR poster, printed from the app, at every work site, and require a scan before clocking in.",
-        puncte: [
-          "The monthly attendance sheet fills itself from the clock-ins",
-          "Overtime and night hours, counted separately",
-          "The manager approves, then the month locks",
-        ],
+        titlu: "Clocking in from the phone",
+        text: "People tap “clock in” and “clock out”, and the month's attendance sheet fills itself in.",
         legatura: { eticheta: "How clocking in works (in Romanian)", href: "/pontaj-pe-telefon" },
       },
       {
         captura: "leave",
-        descriereCaptura: "A team's leave calendar for one month, in Administrativo.",
-        eticheta: "Leave",
-        titlu: "Leave requests are approved in one click, and the balance works itself out",
-        text: "Employees request leave from their phone and see up front how many working days it uses. The manager approves or rejects with a reason, public holidays come off automatically, and approved days land on the attendance sheet without anyone copying them over.",
-        puncte: [
-          "Thirteen leave types, configurable per company",
-          "Annual entitlement, worked out from seniority and working conditions",
-          "The team calendar: who is away, and when",
-        ],
+        descriereCaptura: "A team's leave calendar for one month in Administrativo, in Romanian.",
+        titlu: "Leave without paperwork",
+        text: "A request is approved in one click, and the balance and public holidays are worked out by themselves.",
         legatura: { eticheta: "The leave module (in Romanian)", href: "/module/concedii" },
-        demo: { eticheta: "Try the screen, no account", href: "/vitrina/leave" },
+        demo: { eticheta: "Try it without an account", href: "/vitrina/leave" },
       },
       {
         captura: null,
         descriereCaptura: "",
-        eticheta: "REGES-ONLINE · formerly Revisal",
-        titlu: "Contracts go to REGES-ONLINE straight from the app",
-        text: "Since 2026 the employee register is kept only in REGES-ONLINE, the Labour Inspectorate's system. Administrativo prepares the messages from each employee's file and sends them straight into the register, with the legal deadline of every event counted in working days. The inspectorate's answer comes back to the person's file.",
-        puncte: [
-          "No import file carried around by hand",
-          "Data with a personal ID number leaves only when a person with sending rights sends it",
-          "A rejection by the inspectorate, explained in plain words",
-        ],
+        titlu: "REGES-ONLINE from the app",
+        text: "Administrativo files directly with REGES-ONLINE the contracts and changes, each with its legal deadline.",
         legatura: { eticheta: "REGES-ONLINE deadlines (in Romanian)", href: "/reges-online" },
         panou: {
-          titlu: "Some REGES-ONLINE deadlines",
+          titlu: "A few deadlines",
           randuri: [
-            { ce: "New contract", termen: "at the latest the day before work starts" },
-            { ce: "Contract termination", termen: "at the latest on the termination date" },
+            { ce: "New contract", termen: "the day before work starts" },
             { ce: "Transfer", termen: "5 working days" },
             { ce: "Salary change", termen: "20 working days" },
           ],
-          sursa:
-            "Government Decision 295/2025, art. 5. Every deadline, with the fines, is on the REGES-ONLINE page.",
+          sursa: "Government Decision 295/2025, art. 5",
         },
       },
       {
         captura: "payroll",
-        descriereCaptura: "An approved payroll period with its documents, in Administrativo.",
-        eticheta: "Payroll",
-        titlu: "The closed month goes straight into payroll",
-        text: "Hours locked on the attendance sheet reach the month's payroll without anyone retyping them. Every person sees their payslip in the portal, and the accountant receives the calculation, not a table of hours. Filings and responsibility stay with them.",
-        puncte: [
-          "A step-by-step breakdown of the calculation, for every person",
-          "Bonuses and deductions defined once, used every month",
-          "Your accountant confirms the tax rates before the first real run",
-        ],
+        descriereCaptura:
+          "An approved payroll period with its documents in Administrativo, in Romanian.",
+        titlu: "Payroll from the closed month",
+        text: "Locked hours go into the calculation, and everyone sees their payslip in the portal. The accountant confirms the rates.",
         legatura: { eticheta: "Payroll (in Romanian)", href: "/module/salarizare" },
       },
       {
         captura: "ssm",
         descriereCaptura:
-          "The safety-training matrix by employee, with the status of each training, in Administrativo.",
-        eticheta: "Deadlines · safety, medical checks, vehicles",
-        titlu: "What expires shows up before the inspection, not during it",
-        text: "Safety briefings, fitness-for-work certificates, protective equipment, vehicle inspections and insurance, fire extinguisher checks: all of them land in the same list of deadlines, with a warning before they expire.",
-        puncte: [
-          "“Never done” is a separate status from “expired”",
-          "The individual training record, per Annex 11 to Government Decision 1425/2006",
-          "Fleet: inspections, insurance, road vignette and trip logs",
-        ],
+          "The health and safety training matrix by employee, with the status of each briefing, in Romanian.",
+        titlu: "Deadlines that stop surprising you",
+        text: "Safety training, occupational medicine, vehicle inspection and insurance, in one list, with an alert before they expire.",
         legatura: { eticheta: "Health and safety (in Romanian)", href: "/module/ssm" },
       },
     ],
-    restTitlu: "All nineteen modules, each with its own page (in Romanian)",
-    legaturaModule: { eticheta: "All modules on one page", href: "/module" },
-    notaCaptura: "A screenshot of the real application. The company and its people are invented.",
-    mareste: "tap to enlarge",
-    inchide: "Close",
+    legaturaModule: { eticheta: "All 19 modules (in Romanian)", href: "/module" },
+    notaCaptura: "Screenshots from the real application. The company and its people are invented.",
   },
 
   pentruCine: {
     supratitlu: "Who it is for",
-    titlu: "One account for the whole company. Everyone sees only what concerns them.",
-    lead: "Five roles, each with its own rights. A manager sees their own team, an employee only what is theirs. It does not depend on a setting someone might forget.",
+    titlu: "For companies where one person runs all the admin",
+    lead: "Companies with 10–150 employees who work on a computer or a phone: IT, accounting and consulting, architecture and engineering, agencies, private clinics, distribution.",
     roluri: [
       {
         cine: "The owner",
-        text: "See at a glance who is at work, who is on leave and which deadlines expire this month. Approve requests in one click and know at any moment what an inspector would find.",
-        legatura: { eticheta: "Your industry (in Romanian)", href: "/domenii" },
+        text: "See at a glance who is at work, who is on leave and what expires this month.",
+        legatura: { eticheta: "Excel or an app (in Romanian)", href: "/comparatie/excel" },
       },
       {
-        cine: "The HR person",
-        text: "Files, contracts, leave, training and REGES-ONLINE in one place. Employees come in from Excel once, and the contract and job description are generated from their data.",
+        cine: "The office person",
+        text: "Files, leave, training and REGES-ONLINE in one place, and employees come in from Excel once.",
         legatura: { eticheta: "What the law requires (in Romanian)", href: "/ghid" },
       },
       {
         cine: "The external accountant",
-        text: "Every company you look after, in one account, with a menu to switch between them. You receive the closed month, not hours retyped into an e-mail.",
+        text: "Every company you look after, in one account, and the month arrives closed, not retyped into an e-mail.",
         legatura: { eticheta: "For accountants (in Romanian)", href: "/pentru-contabili" },
       },
       {
         cine: "The employee",
-        text: "Clocks in, requests leave and checks their balance, payslip and documents from their phone, without having to ask anyone.",
+        text: "Clocks in, requests leave and checks their payslip from their phone, without having to ask anyone.",
         legatura: { eticheta: "The employee portal (in Romanian)", href: "/module/portal-angajat" },
       },
     ],
@@ -899,8 +904,8 @@ export const EN: ContinutLanding = {
 
   unelteGratuite: {
     supratitlu: "Free, no account",
-    titlu: "Tools and templates you can use right now",
-    lead: "The salary calculator and the templates inspectors ask for, ready to fill in and download — in Romanian, the language the paperwork is kept in. No account, and no e-mail address asked in return.",
+    titlu: "Tools you can use right now",
+    lead: "The salary calculator and the templates inspectors ask for, in Romanian, ready to download. No account and no e-mail address.",
     unelte: [
       {
         titlu: "Net and gross salary calculator",
@@ -975,6 +980,8 @@ export const EN: ContinutLanding = {
         href: "/unelte/fisa-evaluare",
       },
     ],
+    butonPrimul: "Calculate now",
+    alteleTitlu: "More templates to download",
     ghiduriTitlu: "Guides, with the article of law next to every statement (in Romanian)",
     ghiduri: [
       { eticheta: "Minimum wage", href: "/ghid/salariu-minim-pe-economie" },
@@ -990,26 +997,45 @@ export const EN: ContinutLanding = {
     legaturaToate: { eticheta: "All free tools", href: "/unelte" },
   },
 
+  pretScurt: {
+    supratitlu: "Price",
+    titlu: "One price for the whole company, not per employee",
+    pentru: "a month, up to 20 employees. Final price, no VAT added.",
+    include: [
+      "Clocking in by phone",
+      "Leave and balances",
+      "Employee files",
+      "The employee portal",
+    ],
+    moduleDeLa: "Add the other modules one by one, from",
+    legatura: { eticheta: "See all prices", href: "/en/preturi" },
+  },
+
+  final: {
+    titlu: "Start with the first month free",
+    text: "Your account takes a few minutes. We go through the first attendance month and the first payroll with you, on the phone.",
+  },
+
   promisiuni: {
     supratitlu: "We are just starting",
     titlu: "No recommendations yet. Promises instead.",
-    lead: "We do not print testimonials we wrote ourselves, nor logos of companies that do not use us. Here, instead, is what we commit to with every company that starts now — each one can be checked from the first phone call.",
+    lead: "We do not print testimonials we wrote ourselves, nor logos of companies that do not use us. Here is what we commit to with every company that starts now.",
     puncte: [
       {
         titlu: "You talk to the people who build it",
-        text: "No call centre answers the phone. What you ask for goes straight to the people building the application.",
+        text: "No call centre answers the phone, the people building the application do.",
       },
       {
         titlu: "Your data stays yours",
-        text: "If you leave, we export everything we hold about your company in an open format. We do not hold data as a bargaining chip.",
+        text: "If you leave, we export everything we hold about your company in an open format.",
       },
       {
-        titlu: "You learn the limits before, not after",
-        text: "What the application does not do is written on the site, on the “What we don't do” page — not discovered after signing.",
+        titlu: "You learn the limits first",
+        text: "What the application does not do is written on the “What we don't do” page, not discovered after signing.",
       },
       {
-        titlu: "We build in the order you ask",
-        text: "New features come in the order companies ask for them. If something is missing for you, tell us in the first conversation.",
+        titlu: "Your data stays in the European Union",
+        text: "Data and files are stored in Ireland, and the application is hosted in Germany.",
       },
     ],
   },
@@ -1182,21 +1208,13 @@ export const EN: ContinutLanding = {
         a: "No. Administrativo works in the browser, on a computer and on a phone. Employees add the address to their phone's home screen and open it like an app, with no app store and no updates to install.",
       },
       {
-        q: "What do I show at a labour inspection?",
-        a: "Working-time records with the start and end time of every day, as article 119 of the Labour Code requires, safety training records, occupational medicine records and the change log — pulled from the app, not hunted for in binders.",
-        legatura: {
-          eticheta: "What the inspector checks (in Romanian)",
-          href: "/ghid/control-itm",
-        },
+        q: "What do I do with my current spreadsheet?",
+        a: "You upload it. Columns are matched by their headers however they are written, good rows go in, and the bad ones come back to you in a file, each with its reason. Nothing is imported halfway.",
       },
       {
         q: "Does it work with my accountant?",
         a: "Yes. Your accountant gets access to your company's account with their own role, and if they look after several companies, they see all of them from a single account. Filings and responsibility stay with them.",
         legatura: { eticheta: "The page for accountants (in Romanian)", href: "/pentru-contabili" },
-      },
-      {
-        q: "What do I do with my current spreadsheet?",
-        a: "You upload it. Columns are matched by their headers however they are written, good rows go in, and the bad ones come back to you in a file, each with its reason. Nothing is imported halfway.",
       },
       {
         q: "What doesn't Administrativo do?",
@@ -1225,7 +1243,7 @@ export const EN: ContinutLanding = {
 
   subsol: {
     descriere:
-      "Administrativo — attendance, leave, payroll, health and safety, fleet and inventory for companies in Romania. Every company has its own data, kept apart from other companies, its own roles, and only the modules it needs.",
+      "Attendance, leave, REGES-ONLINE, payroll, health and safety and fleet, in one place, for companies in Romania with 10–150 employees.",
     coloane: [
       {
         titlu: "Product",
@@ -1265,8 +1283,6 @@ export const EN: ContinutLanding = {
     copyright: "All rights reserved.",
     notaDiacritice:
       "We write Romanian ș and ț with a comma below, not a cedilla. It is the correct form, and we check it automatically every time the site is updated.",
-    creditVideo:
-      "Homepage video: “Office Stock Footage” from the Free Stock Footage 4K YouTube channel, Creative Commons Attribution licence.",
   },
 
   // Vezi nota din `ro.ts`: antetele paginilor secundare, scrise pentru cineva

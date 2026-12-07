@@ -584,25 +584,43 @@ dialog[open]::backdrop {
  * doar ca tentă de celulă. Consecință: culoarea nu poartă niciodată singură un
  * înțeles, deci foaia rămâne citibilă și tipărită alb-negru.
  * ═══════════════════════════════════════════════════════════════════════════ */
+/*
+ * ── PALETA DIN 21 OCT 2026 ───────────────────────────────────────────────────
+ * Refacerea sitului a schimbat VALORILE, nu NUMELE: cele 42 de pagini publice
+ * folosesc `bg-mk-hartie`, `text-mk-text-slab`, `bg-mk-cerneala`, iar cu numele
+ * păstrate fiecare pagină primește aspectul nou fără să fie atinsă. „Hârtia”
+ * e acum albul paginii, „cerneala” un verde de pin foarte închis, iar culoarea
+ * nouă e `--color-mk-accent`: verdele cu care aplicația marchează o cerere
+ * APROBATĂ — singura culoare de buton principal de pe tot situl.
+ * Raportul: `docs/comercial/refacere-site-2026-10-21.md`.
+ */
 :root {
-  /* Funduri. Hârtia e gri-verzuie RECE — deliberat departe de cremul cald
-   * #FAF7F0 al aplicației, ca să nu pară o variantă spălăcită a acestuia. */
-  --color-mk-hartie: #ecefec;
-  --color-mk-cerneala: #0e1c21;
+  --color-mk-hartie: #ffffff;
+  /* Fundalul benzilor alternante și al cardurilor. 15,39:1 cu textul. */
+  --color-mk-suprafata: #f2f6f3;
+  --color-mk-cerneala: #0f2620;
 
   /* Text. Contrastele sunt calculate, nu estimate. */
-  --color-mk-text: #0e1c21; /* pe hârtie   15,02:1  AAA */
-  --color-mk-text-slab: #4a5a5e; /* pe hârtie    6,22:1  AA  */
-  --color-mk-text-inv: #ecefec; /* pe cerneală 15,02:1  AAA */
-  --color-mk-text-inv-slab: #93a5a6; /* pe cerneală  6,77:1  AA  */
+  --color-mk-text: #13201c; /* pe hârtie   16,79:1  AAA */
+  --color-mk-text-slab: #4d5b56; /* pe hârtie    7,13:1, pe suprafață 6,53:1 */
+  --color-mk-text-inv: #eef4f1; /* pe cerneală 14,29:1  AAA */
+  --color-mk-text-inv-slab: #a6b8b1; /* pe cerneală  7,67:1  AA  */
+
+  /* Butonul principal, același peste tot. Text alb pe accent 6,43:1. */
+  --color-mk-accent: #1d6b4f;
+  --color-mk-accent-apasat: #17583f; /* 8,39:1 */
+  --color-mk-accent-tenta: #e3f0e9; /* accentul ca text pe ea: 5,48:1 */
+  --color-mk-accent-inv: #9fd9bc; /* legături pe cerneală 9,96:1 */
+  /* Semnul „aprobat” din schițele de produs. NICIODATĂ fundal de text slab. */
+  --color-mk-galben: #f2c14e;
 
   /* Rigle. Cele STRUCTURALE poartă sens singure, deci trec pragul 1.4.11 de
    * 3:1. Cele REDUNDANTE (liniatura din interiorul foii) n-au nevoie: acolo
    * structura e purtată de <table>, <th scope> și alinierea tabulară. */
-  --color-mk-rigla: #7b8982; /* structurală, hârtie    3,16:1 */
-  --color-mk-rigla-inv: #586a70; /* structurală, cerneală  3,08:1 */
-  --color-mk-liniatura: #c7cfc9; /* redundantă, hârtie */
-  --color-mk-liniatura-inv: #2a3f46; /* redundantă, cerneală */
+  --color-mk-rigla: #7e8d87; /* structurală, hârtie    3,47:1 */
+  --color-mk-rigla-inv: #5e7a70; /* structurală, cerneală  3,41:1 */
+  --color-mk-liniatura: #dce4e0; /* redundantă, hârtie */
+  --color-mk-liniatura-inv: #23403a; /* redundantă, cerneală */
 
   /* Legenda foii. NICIODATĂ text — excepția e `--color-mk-refuz`. */
   --color-mk-co: #2f6b52;
@@ -614,19 +632,20 @@ dialog[open]::backdrop {
 
   /* Tente precalculate și auditate. `color-mix()` e INTERZIS pentru ele:
    * amestecul `in oklab` dă alte valori decât cele verificate mai jos. */
-  --color-mk-co-hartie: #d2ddd6; /* text 12,47:1 */
-  --color-mk-sl-hartie: #e4dfd1; /* text 13,07:1 */
-  --color-mk-an-hartie: #e2d7d3; /* text 12,34:1 */
-  --color-mk-weekend-hartie: #e3e6e3; /* text 13,83:1 */
-  --color-mk-activ-hartie: #dfe3e0; /* text 13,43:1 */
+  --color-mk-co-hartie: #d2ddd6; /* text 12,03:1 */
+  --color-mk-sl-hartie: #e4dfd1; /* text 12,61:1 */
+  --color-mk-an-hartie: #e2d7d3; /* text 11,91:1 */
+  --color-mk-weekend-hartie: #eef2f0; /* text 14,86:1 */
+  --color-mk-activ-hartie: #e6eeea; /* text 14,21:1 */
   --color-mk-co-cerneala: #132728;
   --color-mk-sl-cerneala: #252a22;
   --color-mk-an-cerneala: #242224;
   --color-mk-weekend-cerneala: #1b2a2e;
   --color-mk-activ-cerneala: #1b333a;
 
-  /* Ușa. Singurul element navy de pe toată pagina e butonul „Autentificare” —
-   * vopsit în culoarea camerei în care duce. 14,23:1 pe hârtie. */
+  /* Ușa: culoarea aplicației, navy. Din 21 oct 2026 nu mai e fundalul butonului
+   * „Autentificare” din antet (acolo e o legătură simplă, ca butonul principal
+   * să fie singurul plin); rămâne pentru elementele care trimit în aplicație. */
   --color-mk-usa: #0f1e3d;
   --color-mk-usa-text: #faf7f0;
 
@@ -665,7 +684,14 @@ dialog[open]::backdrop {
 
 @theme inline {
   --color-mk-hartie: var(--color-mk-hartie);
+  --color-mk-suprafata: var(--color-mk-suprafata);
   --color-mk-cerneala: var(--color-mk-cerneala);
+
+  --color-mk-accent: var(--color-mk-accent);
+  --color-mk-accent-apasat: var(--color-mk-accent-apasat);
+  --color-mk-accent-tenta: var(--color-mk-accent-tenta);
+  --color-mk-accent-inv: var(--color-mk-accent-inv);
+  --color-mk-galben: var(--color-mk-galben);
 
   --color-mk-text: var(--color-mk-text);
   --color-mk-text-slab: var(--color-mk-text-slab);
@@ -699,7 +725,7 @@ dialog[open]::backdrop {
   --color-mk-usa-text: var(--color-mk-usa-text);
   --color-mk-sigla: var(--color-mk-sigla);
 
-  --font-mk-display: var(--font-fira-condensed);
+  --font-mk-display: var(--font-instrument);
   --font-mk-date: var(--font-fira-mono);
 
   --container-mk: 77.5rem; /* 1240px */
@@ -962,27 +988,63 @@ dialog[open]::backdrop {
  * cinci, grupul intră deodată.
  */
 /*
- * Trecerea eroului spre corpul paginii de start (7 oct 2026).
- *
- * Eroul e pe cerneală, cu videoclip; corpul, pe hârtie. Tăiate pe o linie
- * dreaptă, cele două se ciocneau. Aici partea de jos a eroului se topește în
- * hârtie. Opacitățile urmează o curbă ușoară, nu o rampă liniară: la liniar se
- * vede o bandă cenușie la mijloc, fiindcă ochiul percepe luminozitatea
- * neliniar. Prima declarație e rezerva pentru browserele fără `color-mix`.
+ * ── RAMA PRODUSULUI (21 oct 2026) ────────────────────────────────────────────
+ * Ecranele reale stau într-o ramă de browser sau de telefon. Umbra e în două
+ * straturi, nuanțate cu cerneala, nu un gri neutru: un contur strâns care
+ * desparte captura de fundalul alb și o umbră largă, slabă, care o ridică.
  */
-.mk-erou-tranzitie {
-  background: linear-gradient(to bottom, transparent, var(--color-mk-hartie));
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    color-mix(in srgb, var(--color-mk-hartie) 6%, transparent) 18%,
-    color-mix(in srgb, var(--color-mk-hartie) 20%, transparent) 35%,
-    color-mix(in srgb, var(--color-mk-hartie) 42%, transparent) 50%,
-    color-mix(in srgb, var(--color-mk-hartie) 66%, transparent) 65%,
-    color-mix(in srgb, var(--color-mk-hartie) 86%, transparent) 80%,
-    color-mix(in srgb, var(--color-mk-hartie) 97%, transparent) 92%,
-    var(--color-mk-hartie) 100%
-  );
+.mk-ridicat {
+  box-shadow:
+    0 1px 2px rgb(15 38 32 / 0.08),
+    0 24px 48px -16px rgb(15 38 32 / 0.22);
+}
+
+/*
+ * Linia dintre două benzi albe consecutive. După o bandă colorată, după antetul
+ * paginii sau ca primă bandă, schimbarea de fundal desparte deja, iar linia ar
+ * fi o dungă în plus.
+ */
+.mk-banda-rigla {
+  border-top: 1px solid var(--color-mk-liniatura);
+}
+:is(section:not([data-banda="hartie"]), :not(section)) + [data-banda="hartie"] .mk-banda-rigla,
+main > [data-banda="hartie"]:first-child .mk-banda-rigla {
+  border-top-color: transparent;
+}
+
+/*
+ * ── FLUXUL „CUM SE LEAGĂ” ────────────────────────────────────────────────────
+ * Singura mișcare declanșată de derulare de pe sit: linia care leagă cele patru
+ * etape se umple o dată, de la cerere spre REGES, când banda intră în ecran.
+ *
+ * Regula de la intrarea eroului (mai jos) rămâne în picioare: starea de bază e
+ * cea FINALĂ — linia plină. Animația există doar unde browserul știe
+ * `animation-timeline: view()` și omul n-a cerut mișcare redusă; în rest, linia
+ * e pur și simplu acolo. Niciun text nu pornește din invizibil.
+ */
+@keyframes mk-umple {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes mk-umple-vertical {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .mk-flux-linie {
+      animation: mk-umple-vertical linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+    @media (min-width: 1024px) {
+      .mk-flux-linie {
+        animation-name: mk-umple;
+      }
+    }
+  }
 }
 
 @keyframes mk-intra {

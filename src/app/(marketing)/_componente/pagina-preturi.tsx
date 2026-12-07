@@ -5,9 +5,9 @@ import { MODULE_NUCLEU, moduleleDin, PACHETE, PRETURI_MODULE } from "@/content/l
 import { slugModul } from "@/content/landing/slug-module";
 import type { ContinutLanding } from "@/content/landing/tipuri";
 
-import { Firimituri } from "./antet-secundar";
-import { Banda } from "./banda";
-import { GrilaPachete } from "./benzi/comercial";
+import { Firimituri, TITLU_PAGINA } from "./antet-secundar";
+import { Banda, Supratitlu } from "./banda";
+import { BandaDovada, BandaIncepe, GrilaPachete } from "./benzi/comercial";
 import { JsonLd } from "./json-ld";
 import { type Firimitura, nodCatalogPreturi } from "./noduri-json-ld";
 
@@ -48,16 +48,12 @@ export function PaginaPreturi({
       {/* Catalogul pachetelor, legat de aplicația și organizația de pe layout
           prin `@id`. Sumele vin din `PACHETE`, numele din fișierul de limbă. */}
       <JsonLd date={nodCatalogPreturi(text)} />
-      <section className="bg-mk-hartie text-mk-text">
-        <div className="max-w-mk mx-auto w-full px-[clamp(1rem,4vw,2.5rem)] pt-16 pb-12 sm:pt-24">
+      <section className="bg-mk-suprafata text-mk-text">
+        <div className="max-w-mk mx-auto w-full px-[clamp(1rem,4vw,2.5rem)] pt-10 pb-14 sm:pt-14 sm:pb-20">
           {firimituri !== undefined && <Firimituri firimituri={firimituri} />}
-          <p className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
-            {text.preturi.supratitlu}
-          </p>
-          <h1 className="font-mk-display mt-6 max-w-[18ch] text-[clamp(2.25rem,4.8vw,3.75rem)] leading-[1] font-semibold tracking-[-0.02em] text-balance">
-            {text.preturi.titlu}
-          </h1>
-          <p className="text-mk-text-slab mt-6 max-w-[62ch] text-[1.0625rem] leading-[1.6] text-pretty">
+          <Supratitlu>{text.preturi.supratitlu}</Supratitlu>
+          <h1 className={`${TITLU_PAGINA} mt-4 max-w-[18ch]`}>{text.preturi.titlu}</h1>
+          <p className="text-mk-text-slab mt-5 max-w-[60ch] text-[1.125rem] leading-[1.6] text-pretty">
             {text.preturi.lead}
           </p>
           {/* Pe telefon, butonul din antet e ascuns; fără acesta, primul buton de
@@ -65,12 +61,16 @@ export function PaginaPreturi({
           <Link
             href={text.hero.ctaPrimar.href}
             data-umami-event="cta-pret-erou"
-            className="bg-mk-cerneala text-mk-text-inv mt-8 inline-flex h-12 items-center rounded px-6 text-[0.9375rem] font-medium transition-opacity hover:opacity-90"
+            className="bg-mk-accent hover:bg-mk-accent-apasat mt-8 inline-flex h-12 items-center rounded-lg px-6 text-[0.9375rem] font-semibold text-white transition-colors"
           >
             {text.hero.ctaPrimar.eticheta}
           </Link>
         </div>
       </section>
+
+      {/* Prima lună, prețul, costul de pornire, modulele — banda de sub eroul
+          paginii de start până pe 21 oct 2026. */}
+      <BandaDovada text={text} />
 
       <Banda inaltime="medie">
         {/* Pagina sărea de la H1 direct la H3 (auditul din 7 oct 2026): pachetele
@@ -208,11 +208,14 @@ export function PaginaPreturi({
         </p>
       </Banda>
 
+      {/* Pașii de pornire, mutați de pe pagina de start pe 21 oct 2026. */}
+      <BandaIncepe text={text} />
+
       <Banda fundal="cerneala" inaltime="medie" titlu={text.contact.titlu} lead={text.contact.lead}>
         <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-4">
           <a
             href={CONTACT.telefonLegatura}
-            className="font-mk-date text-[1.5rem] tracking-[0.02em] tabular-nums"
+            className="font-mk-display text-[1.75rem] font-semibold tabular-nums"
           >
             {CONTACT.telefon}
           </a>
@@ -224,7 +227,7 @@ export function PaginaPreturi({
           </a>
           <Link
             href={text.hero.ctaPrimar.href}
-            className="bg-mk-hartie text-mk-cerneala inline-flex h-12 items-center rounded px-6 text-[0.9375rem] font-medium transition-opacity hover:opacity-90"
+            className="bg-mk-accent hover:bg-mk-accent-apasat inline-flex min-h-12 items-center rounded-lg px-6 text-[0.9375rem] font-semibold text-white transition-colors"
           >
             {text.hero.ctaPrimar.eticheta}
           </Link>

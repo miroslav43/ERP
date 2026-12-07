@@ -45,7 +45,7 @@ const CLASA_CAMP =
   "border-mk-rigla bg-mk-hartie focus:border-mk-text rounded w-full border px-3 py-2.5 text-base";
 
 const CLASA_BUTON =
-  "bg-mk-cerneala text-mk-text-inv inline-flex h-11 w-full items-center justify-center rounded px-5 text-[0.9375rem] font-medium transition-opacity hover:opacity-90";
+  "bg-mk-accent text-white inline-flex h-11 w-full items-center justify-center rounded-lg px-5 text-[0.9375rem] font-semibold hover:bg-mk-accent-apasat transition-colors";
 
 function Explicatie({ r }: { r: RezultatCalcul }) {
   if (r.mod === "interval") {

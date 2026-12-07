@@ -13,6 +13,7 @@ import { RO } from "@/content/landing/ro";
 
 import { AntetSecundar } from "../../_componente/antet-secundar";
 import { Banda } from "../../_componente/banda";
+import { BandaLunaInchisa } from "../../_componente/benzi/comercial";
 import { Cadru } from "../../_componente/cadru";
 import { metadatePagina } from "../../_componente/metadate";
 import { PeAcelasiSubiect } from "../../_componente/pe-acelasi-subiect";
@@ -21,7 +22,7 @@ import { PeAcelasiSubiect } from "../../_componente/pe-acelasi-subiect";
  * Pontaj în Excel sau în aplicație.
  *
  * Concurentul real al produsului nu e alt program, e foaia de calcul: așa
- * lucrează majoritatea firmelor de 5-50 de oameni. Cine caută comparația asta
+ * lucrează majoritatea firmelor de 10–150 de oameni. Cine caută comparația asta
  * nu caută un produs, caută un răspuns la „chiar merită să schimb?".
  *
  * Pagina conține o secțiune în care răspunsul e „nu". Nu din modestie: o
@@ -50,12 +51,8 @@ export default function PaginaComparatieExcel() {
       <Banda inaltime="medie">
         <div className="border-mk-rigla/40 border-t">
           <div className="border-mk-rigla/40 hidden border-b py-3 md:grid md:grid-cols-12 md:gap-8">
-            <p className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase md:col-span-3">
-              Aspect
-            </p>
-            <p className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase md:col-span-4">
-              În Excel
-            </p>
+            <p className="text-mk-accent text-[0.875rem] font-semibold md:col-span-3">Aspect</p>
+            <p className="text-mk-accent text-[0.875rem] font-semibold md:col-span-4">În Excel</p>
             <p className="font-mk-date border-mk-rigla/40 text-[0.6875rem] font-medium tracking-[0.14em] uppercase md:col-span-5 md:border-l md:pl-8">
               În Administrativo
             </p>
@@ -81,7 +78,7 @@ export default function PaginaComparatieExcel() {
                 {p.excel}
               </p>
               <p className="border-mk-rigla/40 text-[0.9375rem] leading-[1.6] md:col-span-5 md:border-l md:pl-8">
-                <span className="font-mk-date text-mk-text-slab mb-1 block text-[0.6875rem] font-medium tracking-[0.14em] uppercase md:hidden">
+                <span className="text-mk-accent mb-1 block text-[0.875rem] font-semibold md:hidden">
                   În Administrativo
                 </span>
                 {p.aplicatie}
@@ -90,6 +87,10 @@ export default function PaginaComparatieExcel() {
           ))}
         </div>
       </Banda>
+
+      {/* Foaia lunii închise, mutată din eroul paginii de start pe 21 oct 2026:
+          e dovada vizuală a rândului „totalurile se închid” din tabelul de sus. */}
+      <BandaLunaInchisa text={RO} />
 
       {/*
         Secțiunea în care răspunsul e „rămâi la Excel". E partea care face
@@ -117,7 +118,7 @@ export default function PaginaComparatieExcel() {
           <Link
             href={RO.hero.ctaPrimar.href}
             data-umami-event="cta-comparatie-excel"
-            className="bg-mk-cerneala text-mk-text-inv inline-flex h-12 items-center rounded px-6 text-[0.9375rem] font-medium transition-opacity hover:opacity-90"
+            className="bg-mk-accent hover:bg-mk-accent-apasat inline-flex h-12 items-center rounded-lg px-6 text-[0.9375rem] font-semibold text-white transition-colors"
           >
             {RO.hero.ctaPrimar.eticheta}
           </Link>

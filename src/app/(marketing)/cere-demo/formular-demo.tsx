@@ -331,7 +331,7 @@ export function FormularDemo({ limba = "ro" }: { limba?: "ro" | "en" }) {
       <button
         type="submit"
         disabled={inCurs}
-        className="bg-mk-cerneala text-mk-text-inv disabled:border-mk-rigla disabled:text-mk-text-slab inline-flex h-12 w-full items-center justify-center gap-2 rounded px-6 text-[0.9375rem] font-medium transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:border disabled:bg-transparent sm:w-auto"
+        className="bg-mk-accent disabled:border-mk-rigla disabled:text-mk-text-slab hover:bg-mk-accent-apasat inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg px-6 text-[0.9375rem] font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:border disabled:bg-transparent sm:w-auto"
       >
         {inCurs && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         {inCurs ? t.seTrimite : t.trimite}

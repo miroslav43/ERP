@@ -32,9 +32,7 @@ export function RandRegistru({
   return (
     <li className="border-mk-rigla/40 grid grid-cols-1 gap-x-6 gap-y-2 border-b py-6 sm:grid-cols-12">
       {cod !== undefined && (
-        <p className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase sm:col-span-2 sm:pt-1">
-          {cod}
-        </p>
+        <p className="text-mk-accent text-[0.875rem] font-semibold sm:col-span-2 sm:pt-1">{cod}</p>
       )}
       <div className={cod === undefined ? "sm:col-span-5" : "sm:col-span-4"}>
         <h3 className="font-mk-display text-[clamp(1.125rem,1.4vw,1.375rem)] leading-[1.18] font-semibold tracking-[-0.008em]">

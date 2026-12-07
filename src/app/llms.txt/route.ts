@@ -228,7 +228,7 @@ function construieste(): string {
   l(`> ${RO.meta.descriere}`);
   l();
   l(
-    `Aplicație online, cu abonament, pentru administrarea personalului, făcută pentru firme din România cu 5–50 de angajați. Se folosește din browser, fără să instalezi nimic.`,
+    `Aplicație online, cu abonament, pentru administrarea personalului, făcută pentru firmele din România cu 10–150 de angajați care au un birou: IT, contabilitate și consultanță, arhitectură și inginerie, agenții, clinici private, distribuție. Se folosește din browser, fără să instalezi nimic.`,
   );
   l();
 

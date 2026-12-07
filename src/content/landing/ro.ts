@@ -19,9 +19,10 @@ export const RO: ContinutLanding = {
      * propriu apare oricum sub titlu, iar cine caută „administrativo” ne
      * găsește. Locul câștigat s-a dus pe termenii care se tastează efectiv —
      * „program de pontaj” — și pe dimensiunea firmei, care califică vizitatorul
-     * înainte de clic.
+     * înainte de clic. 21 oct 2026: 10–150, publicul din `grup-tinta.md`
+     * (firmele cu birou), în locul lui 5–50. 58 de caractere.
      */
-    titlu: "Program de pontaj și HR pentru firme cu 5–50 de angajați",
+    titlu: "Program de pontaj și HR pentru firme cu 10–150 de angajați",
     /*
      * 6 oct 2026: descrierea spune acum oferta — prețul și prima lună gratuită.
      * E singurul text pe care îl vede cineva în Google înainte de clic, iar
@@ -52,34 +53,33 @@ export const RO: ContinutLanding = {
 
   hero: {
     /*
-     * 6 oct 2026. Titlul de dinainte — „Pontaj, concedii și dosare de personal,
-     * într-un singur cont" — era o listă de funcții: spunea CE e produsul, nu
-     * ce se schimbă pentru cine îl cumpără. Cel de acum pune cele două capete
-     * ale lunii, cu cei doi oameni care le țin: angajatul care apasă un buton și
-     * patronul care nu mai adună ore în Excel. Ambele se arată în cinci minute
-     * de demonstrație — regula de deasupra fișierului rămâne.
+     * 21 oct 2026. Titlul trece testul celor cinci secunde: spune CE ține
+     * aplicația (pontajul, concediile, REGES-ul) și ce scapi (Excelul și
+     * WhatsApp-ul), în cuvintele patronului. Cel de dinainte — „Angajații se
+     * pontează de pe telefon. Tu închizi luna fără Excel.” — vorbea doar despre
+     * pontaj, iar diferența noastră e tocmai că lucrurile sunt legate între ele.
+     * Alternativele cântărite: `docs/comercial/refacere-site-2026-10-21.md` §5.
      *
-     * Cuvintele căutate („program de pontaj", „HR") au trecut în supratitlu și
-     * stau oricum în `<title>` și în descriere.
-     *
-     * A doua acțiune duce la un om, nu la preț: prețul e în banda de imediat
-     * dedesubt, iar o firmă fără clienți de arătat câștigă mai mult dintr-o
-     * discuție decât dintr-un clic în plus pe aceeași pagină.
+     * Cuvintele căutate („program de pontaj și HR”) stau în supratitlu și în
+     * `<title>`, nu în H1.
      */
-    supratitlu: "Program de pontaj și HR · pentru firme cu 5–50 de angajați",
-    // `\u00a0` ține „Tu” lângă verbul lui: fără el, „Tu” rămânea singur la capăt de rând.
-    titlu: "Angajații se pontează de pe telefon. Tu\u00a0închizi luna fără Excel.",
-    lead: "Ora de intrare și de ieșire ajunge singură în foaia colectivă, concediul aprobat se scade din sold, iar contractele pleacă în REGES-ONLINE direct din aplicație. Evidența cerută de art. 119 din Codul muncii, ținută la zi, într-un singur cont.",
+    supratitlu: "Program de pontaj și HR pentru firme cu 10–150 de angajați",
+    titlu: "Pontajul, concediile și REGES-ul, fără Excel și fără WhatsApp.",
+    lead: "Angajații se pontează și cer concediu de pe telefon. Tu aprobi dintr-un clic, iar concediul ajunge singur pe foaia de prezență și în calculul salariului.",
     ctaPrimar: { eticheta: "Creează cont · prima lună gratuită", href: "/inregistrare" },
     ctaSecundar: { eticheta: "Programează o demonstrație", href: "/cere-demo" },
     asigurari: ["Fără card la înscriere", "Fără cost de pornire", "Nimic de instalat"],
-    suna: "Răspunde un om la",
-    video: { opreste: "Oprește videoclipul", porneste: "Pornește videoclipul" },
-    punteFoaie:
-      "Așa arată luna la final: ce au pontat oamenii pe telefon, adunat în foaia colectivă de prezență. Concediile și sărbătorile legale sunt deja trecute, iar totalurile se închid și pe rânduri, și pe coloane.",
+    suna: "Sau sună, răspunde un om:",
+    ecranAlt:
+      "Pontajul lunii pentru toată echipa, zi cu zi, în Administrativo, deschis în browser.",
+    telefonAlt:
+      "Portalul angajatului pe telefon: salariul lunii, butonul „Am intrat” și lista de lucruri de făcut.",
+    demo: { eticheta: "Încearcă ecranul de concedii, fără cont", href: "/vitrina/leave" },
   },
 
   foaie: {
+    punte:
+      "Așa arată luna la final: ce au pontat oamenii pe telefon, adunat în foaia colectivă de prezență. Concediile și sărbătorile legale sunt deja trecute, iar totalurile se închid și pe rânduri, și pe coloane.",
     eticheta: "Foaie colectivă de prezență",
     subtitlu: "Exemplu. Datele sunt fictive, luna e reală.",
     capAngajat: "Angajat",
@@ -141,23 +141,72 @@ export const RO: ContinutLanding = {
   },
 
   realitatea: {
+    /*
+     * „Luni dimineața” a fost cel mai bun text de pe sit (refacerea din 6 oct).
+     * Pe 21 oct a fost scurtat la o frază pe scenă: obiectul din fiecare scenă —
+     * fișierul, mesajul, ștampila — spune restul înainte de citit.
+     */
     supratitlu: "Luni dimineața",
-    titlu: "Nu-ți lipsesc procedurile. Îți lipsește locul în care stau.",
-    lead: "Firmele de cinci până la cincizeci de oameni au deja reguli. Problema e că regulile trăiesc în trei fișiere, două telefoane și capul unei singure persoane.",
+    titlu: "Regulile există. Doar că stau în trei fișiere și două telefoane.",
+    lead: "Un singur om ține toată administrația și o leagă de mână, în fiecare lună.",
     scene: [
       {
-        titlu: "Pontajul e într-un fișier care se numește pontaj_final_v3_ok",
-        text: "Cineva îl completează, altcineva îl corectează, iar la sfârșitul lunii nimeni nu mai știe care versiune a plecat la contabilitate. Când totalul pe rânduri nu dă cât totalul pe coloane, se caută greșeala cu ochiul.",
+        artefact: "pontaj_final_v3_ok.xlsx",
+        titlu: "Pontajul e în Excel",
+        text: "La sfârșitul lunii nimeni nu mai știe care versiune a plecat la contabilitate.",
       },
       {
-        titlu: "Cererile de concediu sunt pe WhatsApp",
-        text: "Aprobarea e un „ok” scris la nouă seara. Peste opt luni, când omul întreabă câte zile mai are, răspunsul se reconstituie din memorie și din mesaje care s-au șters singure.",
+        artefact: "„ok, aprobat” · 21:47",
+        titlu: "Concediile sunt pe WhatsApp",
+        text: "Peste opt luni, soldul se reconstituie din mesaje care s-au șters singure.",
       },
       {
-        titlu: "Scadențele se descoperă la control",
-        text: "Fișa de instruire, medicina muncii, ITP-ul, verificarea stingătorului. Fiecare are un termen, niciunul n-are un loc care să-l anunțe. Se află că a expirat de la inspector.",
+        artefact: "Instruire SSM · expirată",
+        titlu: "Termenele se află la control",
+        text: "Instruirea, medicina muncii, ITP-ul: fiecare are un termen, niciunul n-are un loc care să-l anunțe.",
       },
     ],
+  },
+
+  flux: {
+    /*
+     * Fiecare oprire e verificată pe cod (21 oct 2026): aprobarea trece zilele
+     * pe pontaj (`sincronizeazaConcediulAprobat`), luna blocată intră în
+     * salarizare, iar un concediu al cărui tip suspendă contractul generează
+     * plecarea și întoarcerea pentru REGES (`concedii/suspendare-contract.ts`).
+     * Un concediu de odihnă NU suspendă contractul — de aceea al patrulea pas
+     * spune „când”, nu „mereu”.
+     */
+    supratitlu: "Cum se leagă",
+    titlu: "Aprobi o dată. Restul se completează singur.",
+    lead: "Asta e diferența față de un program doar de pontaj: ce intră o dată ajunge peste tot unde e nevoie de el.",
+    pasi: [
+      {
+        eticheta: "Cererea",
+        titlu: "Ana cere trei zile de concediu",
+        text: "Din telefon, cu zilele rămase afișate pe loc.",
+        stare: "Aprobată de manager",
+      },
+      {
+        eticheta: "Pontajul",
+        titlu: "Zilele apar pe foaia lunii",
+        text: "Ca zile de concediu, fără să le treacă nimeni de mână.",
+        stare: "CO · 14–16 octombrie",
+      },
+      {
+        eticheta: "Salariul",
+        titlu: "Luna închisă intră în calcul",
+        text: "Orele și concediile lunii ajung în salarii fără să le retasteze cineva.",
+        stare: "Gata pentru contabil",
+      },
+      {
+        eticheta: "REGES-ONLINE",
+        titlu: "Declarația e pregătită",
+        text: "Când concediul suspendă contractul, de exemplu fără plată, mesajul pentru registru e gata, cu termenul lui.",
+        stare: "Termen: ziua dinainte",
+      },
+    ],
+    demo: { eticheta: "Încearcă ecranul de concedii, fără cont", href: "/vitrina/leave" },
   },
 
   platforma: {
@@ -813,125 +862,95 @@ export const RO: ContinutLanding = {
    */
   produs: {
     supratitlu: "Ce face",
-    titlu: "Cinci lucruri pe care nu le mai faci de mână",
-    lead: "Capturile sunt din aplicația reală, pe o firmă inventată. Ce vezi aici vezi și la demonstrație, mișcându-se.",
+    titlu: "Ce nu mai faci de mână",
+    lead: "Capturi din aplicația reală, pe o firmă inventată. Fiecare card duce la pagina cu toate detaliile.",
     randuri: [
       {
         captura: "telefon",
         descriereCaptura:
           "Portalul angajatului pe telefon: salariul lunii, butonul „Am intrat” și lista de lucruri de făcut.",
-        eticheta: "Pontaj · art. 119 din Codul muncii",
-        titlu: "Pontajul se face de pe telefon, fără aplicație de instalat",
-        text: "Omul deschide o adresă în browser și apasă „Am intrat” și „Am ieșit”. Ora pontajului e cea oficială, nu cea de pe telefonul omului. La fiecare punct de lucru poți lipi un afiș cu cod QR, tipărit din aplicație, iar firma poate cere scanarea lui înainte de pontare.",
-        puncte: [
-          "Foaia colectivă a lunii se completează din pontări",
-          "Ore suplimentare și de noapte, numărate separat",
-          "Managerul aprobă, apoi luna se blochează",
-        ],
+        titlu: "Pontaj de pe telefon",
+        text: "Oamenii apasă „Am intrat” și „Am ieșit”, iar foaia colectivă a lunii se completează singură.",
         legatura: { eticheta: "Cum se pontează pe telefon", href: "/pontaj-pe-telefon" },
       },
       {
         captura: "leave",
         descriereCaptura: "Calendarul de concedii al unei echipe, pe o lună, în Administrativo.",
-        eticheta: "Concedii",
-        titlu: "Cererea de concediu se aprobă dintr-un clic, iar soldul se calculează singur",
-        text: "Angajatul cere concediul din telefon și vede din prima câte zile lucrătoare consumă. Managerul aprobă sau respinge cu motiv, sărbătorile legale se scad singure, iar zilele aprobate apar pe foaia de pontaj fără să le treacă nimeni de mână.",
-        puncte: [
-          "Treisprezece tipuri de concediu, configurabile pe firmă",
-          "Dreptul anual, calculat din vechime și din condițiile de muncă",
-          "Calendarul echipei: cine lipsește și când",
-        ],
+        titlu: "Concedii fără hârtii",
+        text: "Cererea se aprobă dintr-un clic, iar soldul și sărbătorile legale se calculează singure.",
         legatura: { eticheta: "Modulul de concedii", href: "/module/concedii" },
-        demo: { eticheta: "Încearcă ecranul, fără cont", href: "/vitrina/leave" },
+        demo: { eticheta: "Încearcă-l fără cont", href: "/vitrina/leave" },
       },
       {
         captura: null,
         descriereCaptura: "",
-        eticheta: "REGES-ONLINE · fost Revisal",
-        titlu: "Contractele pleacă în REGES-ONLINE direct din aplicație",
-        text: "Din 2026, registrul salariaților se ține doar în REGES-ONLINE. Administrativo pregătește mesajele din fișa angajatului și le trimite direct în registru, cu termenul legal al fiecărui eveniment calculat în zile lucrătoare. Răspunsul Inspecției Muncii se întoarce în fișa omului.",
-        puncte: [
-          "Fără fișier de import purtat cu mâna",
-          "Datele cu CNP pleacă doar când le trimite un om cu drept de transmitere",
-          "Refuzul ITM, explicat pe înțeles",
-        ],
-        legatura: { eticheta: "Termenele REGES-ONLINE, pe scurt", href: "/reges-online" },
+        titlu: "REGES-ONLINE din aplicație",
+        text: "Administrativo trimite direct în REGES-ONLINE contractele și modificările, cu termenul legal al fiecăruia.",
+        legatura: { eticheta: "Termenele REGES-ONLINE", href: "/reges-online" },
         /*
          * Termenele sunt cele din `src/content/legal/reges.ts`, verificate pe
          * textul HG 295/2025 — aici doar scurtate. Când se schimbă acolo, se
          * schimbă și aici.
          */
         panou: {
-          titlu: "Câteva termene din REGES-ONLINE",
+          titlu: "Câteva termene",
           randuri: [
-            { ce: "Contract nou", termen: "cel târziu în ziua dinaintea începerii activității" },
-            { ce: "Încetarea contractului", termen: "cel târziu la data încetării" },
+            { ce: "Contract nou", termen: "ziua dinaintea începerii" },
             { ce: "Transfer", termen: "5 zile lucrătoare" },
-            { ce: "Modificarea salariului", termen: "20 de zile lucrătoare" },
+            { ce: "Salariu modificat", termen: "20 de zile lucrătoare" },
           ],
-          sursa:
-            "HG 295/2025, art. 5. Toate termenele, cu amenzile, sunt pe pagina despre REGES-ONLINE.",
+          sursa: "HG 295/2025, art. 5",
         },
       },
       {
         captura: "payroll",
         descriereCaptura:
           "O perioadă de salarizare aprobată, cu documentele ei, în Administrativo.",
-        eticheta: "Salarii",
-        titlu: "Luna închisă intră direct în calculul salariilor",
-        text: "Orele blocate în pontaj ajung în calculul lunii fără să le retasteze nimeni. Fiecare om își vede fluturașul în portal, iar contabilul primește calculul, nu un tabel de ore. Declarațiile și răspunderea rămân la el.",
-        puncte: [
-          "Desfășurătorul calculului, pas cu pas, pentru fiecare om",
-          "Sporuri și rețineri definite o dată, folosite în fiecare lună",
-          "Cotele fiscale le confirmă contabilul înainte de primul calcul real",
-        ],
+        titlu: "Salarii din luna închisă",
+        text: "Orele blocate în pontaj intră în calcul, iar fiecare om își vede fluturașul în portal. Cotele le confirmă contabilul.",
         legatura: { eticheta: "Programul de salarizare", href: "/module/salarizare" },
       },
       {
         captura: "ssm",
         descriereCaptura:
           "Matricea instruirilor SSM pe angajați, cu starea fiecărei instruiri, în Administrativo.",
-        eticheta: "Termene · SSM, medicina muncii, ITP",
-        titlu: "Ce expiră se vede înainte, nu la control",
-        text: "Instruirile SSM, fișele de aptitudine de la medicina muncii, echipamentul de protecție, ITP-ul și RCA-ul mașinilor, verificarea stingătoarelor: toate ajung în aceeași listă de termene, cu alertă înainte să expire.",
-        puncte: [
-          "„Niciodată făcută” e o stare separată de „expirată”",
-          "Fișa individuală de instruire, după anexa 11 la HG 1425/2006",
-          "Parc auto: ITP, RCA, rovinietă și foi de parcurs",
-        ],
+        titlu: "Termene care nu te mai surprind",
+        text: "Instruiri SSM, medicina muncii, ITP și RCA, într-o singură listă, cu alertă înainte să expire.",
         legatura: { eticheta: "SSM și PSI", href: "/module/ssm" },
       },
     ],
-    restTitlu: "Toate cele nouăsprezece module, fiecare cu pagina lui",
-    legaturaModule: { eticheta: "Toate modulele, pe o singură pagină", href: "/module" },
-    notaCaptura: "Captură din aplicația reală. Firma și oamenii din ea sunt inventați.",
-    mareste: "apasă pentru a mări",
-    inchide: "Închide",
+    legaturaModule: { eticheta: "Toate cele 19 module", href: "/module" },
+    notaCaptura: "Capturi din aplicația reală. Firma și oamenii din ea sunt inventați.",
   },
 
   pentruCine: {
+    /*
+     * 21 oct 2026: publicul din `grup-tinta.md` — firmele cu 10–150 de angajați
+     * care au un birou. Domeniile stau în lead, nu în erou (decizia rămâne la
+     * fondatori, raportul §12).
+     */
     supratitlu: "Pentru cine",
-    titlu: "Un singur cont pentru toată firma. Fiecare vede doar ce-l privește.",
-    lead: "Cinci roluri, fiecare cu drepturile lui. Managerul își vede echipa, angajatul doar ce e al lui. Nu depinde de o setare pe care cineva o poate uita.",
+    titlu: "Pentru firmele în care un singur om ține toată administrația",
+    lead: "Firme cu 10–150 de angajați care lucrează pe calculator sau pe telefon: IT, contabilitate și consultanță, arhitectură și inginerie, agenții, clinici private, distribuție.",
     roluri: [
       {
         cine: "Patronul",
-        text: "Vezi dintr-o privire cine e la lucru, cine e în concediu și ce termene expiră luna asta. Aprobi cererile dintr-un clic și știi oricând ce ar găsi un inspector la control.",
-        legatura: { eticheta: "Cum arată pe domeniul tău", href: "/domenii" },
+        text: "Vezi dintr-o privire cine e la lucru, cine e în concediu și ce expiră luna asta.",
+        legatura: { eticheta: "Excel sau aplicație", href: "/comparatie/excel" },
       },
       {
-        cine: "Omul de resurse umane",
-        text: "Dosarele, contractele, concediile, instruirile și REGES-ONLINE, într-un singur loc. Angajații vin din Excel o singură dată, iar contractul și fișa postului se generează din datele lor.",
+        cine: "Omul de la birou",
+        text: "Dosarele, concediile, instruirile și REGES-ONLINE stau în același loc, iar angajații vin din Excel o singură dată.",
         legatura: { eticheta: "Ce cere legea, pe scurt", href: "/ghid" },
       },
       {
         cine: "Contabilul extern",
-        text: "Toate firmele pe care le ții, într-un singur cont, cu un meniu din care comuți între ele. Primești luna închisă, nu orele retastate pe e-mail.",
+        text: "Toate firmele pe care le ții, într-un singur cont, iar luna vine închisă, nu retastată pe e-mail.",
         legatura: { eticheta: "Pentru contabili", href: "/pentru-contabili" },
       },
       {
         cine: "Angajatul",
-        text: "Se pontează, cere concediu și își vede soldul, fluturașul și documentele de pe telefon, fără să mai întrebe pe nimeni.",
+        text: "Se pontează, cere concediu și își vede fluturașul de pe telefon, fără să mai întrebe pe nimeni.",
         legatura: { eticheta: "Portalul angajatului", href: "/module/portal-angajat" },
       },
     ],
@@ -939,8 +958,8 @@ export const RO: ContinutLanding = {
 
   unelteGratuite: {
     supratitlu: "Gratuit, fără cont",
-    titlu: "Unelte și modele pe care le folosești chiar acum",
-    lead: "Calculatorul de salariu și modelele cerute la control, gata de completat și de descărcat. Fără cont și fără adresă de e-mail lăsată în schimb.",
+    titlu: "Unelte pe care le folosești chiar acum",
+    lead: "Calculatorul de salariu și modelele cerute la control, gata de descărcat. Fără cont și fără adresă de e-mail.",
     unelte: [
       {
         titlu: "Calculator salariu net și brut",
@@ -1015,7 +1034,11 @@ export const RO: ContinutLanding = {
         href: "/unelte/fisa-evaluare",
       },
     ],
+    butonPrimul: "Calculează acum",
+    alteleTitlu: "Alte modele, gata de descărcat",
     ghiduriTitlu: "Ghiduri, cu articolul de lege lângă fiecare afirmație",
+    // 21 oct 2026: pe pagina de start, primele patru unelte au card; restul și
+    // ghidurile rămân legături — numărul de legături spre ele nu scade.
     ghiduri: [
       { eticheta: "Salariul minim pe economie", href: "/ghid/salariu-minim-pe-economie" },
       { eticheta: "Evidența orelor de muncă", href: "/evidenta-orelor-de-munca" },
@@ -1030,26 +1053,45 @@ export const RO: ContinutLanding = {
     legaturaToate: { eticheta: "Toate uneltele gratuite", href: "/unelte" },
   },
 
+  pretScurt: {
+    supratitlu: "Preț",
+    titlu: "Un preț pentru toată firma, nu pe angajat",
+    pentru: "pe lună, până la 20 de angajați. Preț final, fără TVA.",
+    include: [
+      "Pontaj de pe telefon",
+      "Concedii și sold",
+      "Dosarele angajaților",
+      "Portalul angajatului",
+    ],
+    moduleDeLa: "Restul modulelor le adaugi pe rând, de la",
+    legatura: { eticheta: "Vezi toate prețurile", href: "/preturi" },
+  },
+
+  final: {
+    titlu: "Începe cu prima lună gratuită",
+    text: "Îți faci contul în câteva minute. Primul pontaj și primul calcul de salarii le trecem cu tine, la telefon.",
+  },
+
   promisiuni: {
     supratitlu: "Suntem la început",
     titlu: "N-avem încă recomandări. Avem promisiuni.",
-    lead: "Nu punem testimoniale scrise de noi și nici sigle de firme care nu ne folosesc. Iată, în schimb, ce ne asumăm față de fiecare firmă care începe acum — fiecare se poate verifica de la primul telefon.",
+    lead: "Nu punem testimoniale scrise de noi și nici sigle de firme care nu ne folosesc. Iată ce ne asumăm față de fiecare firmă care începe acum.",
     puncte: [
       {
         titlu: "Vorbești cu oamenii care fac aplicația",
-        text: "La telefon nu răspunde un centru de apeluri. Ce ne ceri ajunge direct la cei care o construiesc.",
+        text: "La telefon nu răspunde un centru de apeluri, ci cei care o construiesc.",
       },
       {
         titlu: "Datele rămân ale tale",
-        text: "Dacă renunți, îți exportăm tot ce ținem despre firma ta, în format deschis. Nu ținem date ca argument de negociere.",
+        text: "Dacă renunți, îți exportăm tot ce ținem despre firma ta, în format deschis.",
       },
       {
-        titlu: "Limitele le afli înainte, nu după",
-        text: "Ce nu face aplicația e scris pe site, pe pagina „Ce nu facem”, nu descoperit după ce ai semnat.",
+        titlu: "Limitele le afli înainte",
+        text: "Ce nu face aplicația e scris pe pagina „Ce nu facem”, nu descoperit după ce ai semnat.",
       },
       {
-        titlu: "Construim în ordinea în care ne cereți",
-        text: "Funcțiile noi vin în ordinea în care ni le cer firmele. Dacă îți lipsește ceva, spune-ne la prima discuție.",
+        titlu: "Datele stau în Uniunea Europeană",
+        text: "Datele și fișierele stau în Irlanda, iar aplicația e găzduită în Germania.",
       },
     ],
   },
@@ -1229,34 +1271,29 @@ export const RO: ContinutLanding = {
     intrebari: [
       {
         q: "Cât costă?",
-        a: "Nucleul — pontaj, concedii, dosare și portalul angajatului — costă 149 de lei pe lună pentru toată firma, până la 20 de angajați. Modulele în plus au fiecare prețul lui. Prima lună e gratuită, iar sumele sunt finale: nu se mai adaugă TVA.",
+        a: "Nucleul — pontaj, concedii, dosare și portalul angajatului — costă 149 de lei pe lună pentru toată firma, până la 20 de angajați. Prima lună e gratuită, iar sumele sunt finale: nu se mai adaugă TVA.",
         legatura: { eticheta: "Prețul fiecărui modul", href: "/preturi#module" },
       },
       {
         q: "Trebuie instalat ceva?",
-        a: "Nu. Administrativo merge din browser, pe calculator și pe telefon. Angajații adaugă adresa pe ecranul de start al telefonului și o deschid ca pe o aplicație, fără magazin de aplicații și fără actualizări de instalat.",
-      },
-      {
-        q: "Ce arăt la un control ITM?",
-        a: "Evidența orelor cu ora de început și de sfârșit a fiecărei zile, cerută de art. 119 din Codul muncii, fișele de instruire SSM, evidența medicinei muncii și jurnalul modificărilor — scoase din aplicație, nu căutate prin dosare.",
-        legatura: { eticheta: "Ce verifică inspectorul, pe rând", href: "/ghid/control-itm" },
-      },
-      {
-        q: "Lucrează cu contabilul meu?",
-        a: "Da. Contabilul primește acces în contul firmei, cu rolul lui, iar dacă ține mai multe firme le vede pe toate dintr-un singur cont. Declarațiile și răspunderea rămân la el.",
-        legatura: { eticheta: "Pagina pentru contabili", href: "/pentru-contabili" },
+        a: "Nu. Administrativo merge din browser, pe calculator și pe telefon. Angajații adaugă adresa pe ecranul telefonului și o deschid ca pe o aplicație.",
       },
       {
         q: "Ce fac cu Excelul de acum?",
-        a: "Îl încarci. Coloanele se potrivesc după antet, oricum ar fi scrise, rândurile bune intră, iar cele greșite îți vin înapoi într-un fișier, cu motivul fiecăruia. Nu se importă nimic pe jumătate.",
+        a: "Îl încarci. Coloanele se potrivesc după antet, rândurile bune intră, iar cele greșite îți vin înapoi cu motivul fiecăruia.",
+      },
+      {
+        q: "Lucrează cu contabilul meu?",
+        a: "Da. Contabilul primește acces în contul firmei, cu rolul lui, iar dacă ține mai multe firme le vede pe toate dintr-un singur cont. Declarațiile rămân la el.",
+        legatura: { eticheta: "Pagina pentru contabili", href: "/pentru-contabili" },
       },
       {
         q: "Ce nu face Administrativo?",
-        a: "Nu depune declarații la ANAF, nu emite e-Factura și nu ține contabilitatea. Nu e nici în magazinele de aplicații: portalul angajatului merge din browser. Lista completă e scrisă pe față.",
+        a: "Nu depune declarații la ANAF, nu emite e-Factura și nu ține contabilitatea. Lista completă e scrisă pe față.",
         legatura: { eticheta: "Ce nu facem, pe larg", href: "/de-ce-nu" },
       },
     ],
-    legatura: { eticheta: "Toate întrebările, cu răspunsurile lungi", href: "/intrebari" },
+    legatura: { eticheta: "Toate întrebările", href: "/intrebari" },
   },
   contact: {
     supratitlu: "Hai să vorbim",
@@ -1274,7 +1311,7 @@ export const RO: ContinutLanding = {
 
   subsol: {
     descriere:
-      "Administrativo — pontaj, concedii, salarizare, SSM, parc auto și inventar pentru firme din România. Fiecare firmă are datele ei, separate de ale altora, rolurile ei și doar modulele de care are nevoie.",
+      "Pontaj, concedii, REGES-ONLINE, salarii, SSM și parc auto, într-un singur loc, pentru firmele din România cu 10–150 de angajați.",
     /*
      * 6 oct 2026: uneltele și ghidurile au coloane proprii. Auditul din 6 oct a
      * găsit că subsolul omitea exact paginile cel mai slab legate — sporul de
@@ -1362,8 +1399,6 @@ export const RO: ContinutLanding = {
     copyright: "Toate drepturile rezervate.",
     notaDiacritice:
       "Scriem ș și ț cu virgulă dedesubt, nu cu sedilă. E felul corect, și îl verificăm automat la fiecare actualizare a sitului.",
-    creditVideo:
-      "Videoclipul de pe pagina de start: „Office Stock Footage”, de pe canalul de YouTube Free Stock Footage 4K, licență Creative Commons Attribution.",
   },
 
   /*

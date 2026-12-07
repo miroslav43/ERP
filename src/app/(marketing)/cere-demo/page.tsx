@@ -56,9 +56,7 @@ export default function PaginaCereDemo() {
         />
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div>
-            <p className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
-              {RO.contact.supratitlu}
-            </p>
+            <p className="text-mk-accent text-[0.875rem] font-semibold">{RO.contact.supratitlu}</p>
             <h1 className="font-mk-display mt-5 max-w-[18ch] text-[clamp(2.25rem,4.6vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.02em] text-balance">
               Spune-ne câteva lucruri despre firma ta
             </h1>
@@ -71,9 +69,7 @@ export default function PaginaCereDemo() {
           </div>
 
           <aside className="lg:pt-20">
-            <h2 className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
-              La ce să te aștepți
-            </h2>
+            <h2 className="text-mk-accent text-[0.875rem] font-semibold">La ce să te aștepți</h2>
             <ul className="border-mk-rigla/40 mt-4 border-t">
               {ASTEPTARI.map((element) => (
                 <li key={element.titlu} className="border-mk-rigla/40 border-b py-4">

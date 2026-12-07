@@ -24,12 +24,13 @@ const size = { width: IMAGINE_DISTRIBUIRE.width, height: IMAGINE_DISTRIBUIRE.hei
  * cu fontul implicit în loc să cadă build-ul.
  */
 const UA_TTF = "Mozilla/5.0 (Linux; U; Android 2.2; en-us)";
-const CSS_FIRA =
-  "https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@600&display=swap&subset=latin-ext";
+// Fontul titlurilor sitului din 21 oct 2026 (vezi `layout.tsx`).
+const CSS_FONT =
+  "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600&display=swap&subset=latin-ext";
 
-async function adaFira(): Promise<ArrayBuffer | null> {
+async function adaFontul(): Promise<ArrayBuffer | null> {
   try {
-    const css = await fetch(CSS_FIRA, { headers: { "User-Agent": UA_TTF } }).then((r) => r.text());
+    const css = await fetch(CSS_FONT, { headers: { "User-Agent": UA_TTF } }).then((r) => r.text());
     const url = /url\((https:[^)]+)\)/.exec(css)?.[1];
     if (url === undefined) return null;
     const raspuns = await fetch(url);
@@ -40,12 +41,14 @@ async function adaFira(): Promise<ArrayBuffer | null> {
   }
 }
 
-const HARTIE = "#ECEFEC";
-const CERNEALA = "#0E1C21";
-const SLAB = "#4A5A5E";
+// Paleta din `globals.css` (21 oct 2026): albul paginii, cerneala de pin și
+// accentul butonului principal.
+const HARTIE = "#FFFFFF";
+const CERNEALA = "#0F2620";
+const ACCENT = "#1D6B4F";
 
 export async function deseneazaImagineDistribuire(): Promise<ImageResponse> {
-  const font = await adaFira();
+  const font = await adaFontul();
 
   return new ImageResponse(
     <div
@@ -56,7 +59,7 @@ export async function deseneazaImagineDistribuire(): Promise<ImageResponse> {
         flexDirection: "column",
         backgroundColor: HARTIE,
         color: CERNEALA,
-        fontFamily: font === null ? "sans-serif" : "Fira Sans Condensed",
+        fontFamily: font === null ? "sans-serif" : "Instrument Sans",
       }}
     >
       <div
@@ -81,17 +84,17 @@ export async function deseneazaImagineDistribuire(): Promise<ImageResponse> {
             display: "flex",
             fontSize: 78,
             lineHeight: 1.02,
-            letterSpacing: "-0.022em",
-            marginTop: 72,
-            // Aceeași rupere ca titlul paginii de start: trei rânduri, fără „Excel.” singur.
-            maxWidth: 780,
+            letterSpacing: "-0.035em",
+            marginTop: 64,
+            // Titlul paginii de start, pe trei rânduri.
+            maxWidth: 900,
           }}
         >
-          Angajații se pontează de pe telefon. Tu{"\u00a0"}închizi luna fără Excel.
+          Pontajul, concediile și REGES-ul, fără Excel și fără WhatsApp.
         </div>
 
-        <div style={{ display: "flex", fontSize: 27, color: SLAB, marginTop: 34 }}>
-          Program de pontaj și HR pentru firme cu 5–50 de angajați
+        <div style={{ display: "flex", fontSize: 27, color: ACCENT, marginTop: 34 }}>
+          Program de pontaj și HR pentru firme cu 10–150 de angajați
         </div>
       </div>
 
@@ -106,7 +109,7 @@ export async function deseneazaImagineDistribuire(): Promise<ImageResponse> {
           fontSize: 25,
         }}
       >
-        <span style={{ fontSize: 19, letterSpacing: "0.14em" }}>MODULE</span>
+        <span style={{ fontSize: 22, color: "#9FD9BC" }}>Module</span>
         <span>Pontaj · Concedii · REGES-ONLINE · Salarizare · SSM și PSI · Parc auto</span>
       </div>
     </div>,
@@ -118,7 +121,7 @@ export async function deseneazaImagineDistribuire(): Promise<ImageResponse> {
           ...size,
           fonts: [
             {
-              name: "Fira Sans Condensed",
+              name: "Instrument Sans",
               data: font,
               weight: 600 as const,
               style: "normal" as const,

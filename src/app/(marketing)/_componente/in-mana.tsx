@@ -61,9 +61,7 @@ export function InMana({
     <section className="bg-mk-hartie text-mk-text">
       <div className="max-w-mk mx-auto w-full px-[clamp(1rem,4vw,2.5rem)]">
         <div className="border-mk-rigla border-t py-16 sm:py-24">
-          <p className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
-            {supratitlu}
-          </p>
+          <p className="text-mk-accent text-[0.875rem] font-semibold">{supratitlu}</p>
           {/* `font-mk-display`, ca în `banda.tsx` și `antet-secundar.tsx`.
               Scrisesem `font-mk-titlu`, care NU EXISTĂ: în `globals.css` sunt
               definite doar `--font-mk-display` și `--font-mk-date`. O clasă

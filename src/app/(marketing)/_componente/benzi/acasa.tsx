@@ -1,316 +1,497 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-import { slugModul } from "@/content/landing/slug-module";
+import { CONTACT, FIRMA } from "@/content/landing/contact";
+import { lunar, PRET_NUCLEU, PRETURI_MODULE } from "@/content/landing/preturi";
 import type { ContinutLanding } from "@/content/landing/tipuri";
 
-import { Banda } from "../banda";
+import { Banda, Supratitlu, TITLU_SECTIUNE } from "../banda";
 import { capturaInalta, capturaModulului, INALTIME_CAPTURA, LATIME_CAPTURA } from "../vitrine";
 
 /**
- * Benzile pe care pagina de start le-a primit la refacerea din 6 oct 2026:
- * produsul pe ecranele lui reale, pentru cine e, uneltele gratuite, siguranța
- * datelor în cuvintele cumpărătorului, pașii de pornire și întrebările scurte.
+ * Pagina de start, refăcută pe 21 oct 2026: opt benzi, fiecare cu o idee.
  *
- * Analiza care le-a cerut e în `docs/comercial/refacere-site-2026-10-06.md`.
- * Pe scurt: pagina spunea ce e produsul, dar nu-l arăta; vorbea despre straturi
- * de securitate și operații idempotente unui patron care voia să afle dacă scapă
- * de Excel; iar uneltele gratuite — singurul lucru pe care îl caută lumea cu
- * zecile de mii pe lună — apăreau doar în subsol.
+ * Refacerea din 6 oct adăugase fără să taie: douăsprezece benzi, 16.000 px și
+ * peste 3.000 de cuvinte. Aici fiecare bandă are un titlu scurt, cel mult două
+ * fraze sub el, iar restul e imagine, listă scurtă sau legătură spre pagina
+ * care explică. Ce a ieșit de pe pagina de start s-a mutat pe pagina lui —
+ * lista e în `docs/comercial/refacere-site-2026-10-21.md` §8.
  *
- * Fără `"use client"`, ca restul stratului de marketing: mărirea capturilor vine
- * din atributul nativ `popover`, deschiderea întrebărilor din `<details>`.
+ * Fără `"use client"`, ca restul stratului de marketing: întrebările se deschid
+ * cu `<details>`, iar singura mișcare (linia fluxului) e CSS pur.
  */
 type ProprietatiBanda = { readonly text: ContinutLanding };
-type Rand = ContinutLanding["produs"]["randuri"][number];
 
-/** Eticheta mono de deasupra unui titlu de rând — aceeași scară ca supratitlul benzii. */
-const ETICHETA =
-  "font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase";
+const LATIME = "max-w-mk mx-auto w-full px-[clamp(1rem,4vw,2.5rem)]";
 
-/**
- * Prima frază a descrierii unui modul, pentru cutiile din catalog.
- *
- * Despărțirea cere un spațiu DUPĂ punct, deci „X?” dintre ghilimele — urmat de
- * „”” — nu taie fraza asistentului în două.
- */
-function primaFraza(text: string): string {
-  return text.split(/(?<=[.!?])\s+/u)[0] ?? text;
+/** Butonul principal — aceeași culoare pe tot situl (vezi `globals.css`). */
+const BUTON_PRINCIPAL =
+  "bg-mk-accent hover:bg-mk-accent-apasat inline-flex min-h-12 items-center justify-center rounded-lg px-6 py-3 text-center text-[1rem] font-semibold text-white transition-colors";
+const BUTON_SECUNDAR =
+  "border-mk-rigla hover:border-mk-text hover:bg-mk-hartie inline-flex min-h-12 items-center justify-center rounded-lg border px-6 py-3 text-center text-[1rem] font-semibold transition-colors";
+/** Legătura de la capătul unui card sau al unei benzi. */
+const LEGATURA =
+  "text-mk-accent hover:text-mk-accent-apasat inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold underline-offset-4 hover:underline";
+
+/** Săgeata de după o legătură. SVG, nu „→”: glifa nu e în subsetul fontului. */
+function Sageata() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none">
+      <path
+        d="M4 10h11M11 5.5 15.5 10 11 14.5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
-export function BandaProdus({ text }: ProprietatiBanda) {
-  const { produs } = text;
+function Bifa({ clasa = "text-mk-accent" }: { clasa?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className={`h-5 w-5 shrink-0 ${clasa}`} fill="none">
+      <path
+        d="m5 10.5 3.2 3.2L15 6.8"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Rama de browser în jurul unei capturi: trei puncte și adresa, nimic în plus. */
+function RamaBrowser({ adresa, children }: { adresa: string; children: ReactNode }) {
+  return (
+    <div className="border-mk-liniatura bg-mk-hartie mk-ridicat overflow-hidden rounded-xl border">
+      <div className="border-mk-liniatura bg-mk-suprafata flex items-center gap-3 border-b px-3 py-2">
+        <span aria-hidden="true" className="flex gap-1.5">
+          <span className="bg-mk-liniatura h-2.5 w-2.5 rounded-full" />
+          <span className="bg-mk-liniatura h-2.5 w-2.5 rounded-full" />
+          <span className="bg-mk-liniatura h-2.5 w-2.5 rounded-full" />
+        </span>
+        <span
+          aria-hidden="true"
+          className="bg-mk-hartie text-mk-text-slab truncate rounded-md px-3 py-0.5 text-[0.75rem]"
+        >
+          {adresa}
+        </span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** Rama de telefon: un contur gros, rotunjit, în culoarea cernelii. */
+function RamaTelefon({ children, clasa = "" }: { children: ReactNode; clasa?: string }) {
+  return (
+    <div
+      className={`border-mk-cerneala bg-mk-cerneala mk-ridicat overflow-hidden rounded-[1.75rem] border-[5px] ${clasa}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+/* ═══ 1. EROUL ═══════════════════════════════════════════════════════════════ */
+
+/**
+ * Eroul: rezultatul, butonul principal, demonstrația, ce NU riști și produsul
+ * real — pontajul lunii în browser și portalul angajatului pe telefon.
+ *
+ * ── DE CE AȘA (21 oct 2026) ─────────────────────────────────────────────────
+ * Videoclipul de birou de dinainte (7 oct) arăta mâini pe laptopuri, adică nu
+ * arăta produsul. Opt din zece situri din categorie pun interfața în erou
+ * (cercetarea din raport, §3). Pe telefon, la 390 px, deasupra pliului rămân
+ * titlul, o frază, butonul principal și începutul capturii.
+ *
+ * Captura mare e elementul LCP pe birou: `fetchPriority="high"`, încărcare
+ * imediată și dimensiuni declarate, ca să nu miște nimic la sosire. Pe telefon
+ * LCP-ul e titlul, cu fontul preîncărcat din `layout.tsx`.
+ */
+export function BandaErou({ text }: ProprietatiBanda) {
+  const ecran = capturaModulului("attendance");
+  const telefon = capturaInalta("portal-pontare");
+  const { hero } = text;
 
   return (
-    <Banda id="produs" supratitlu={produs.supratitlu} titlu={produs.titlu} lead={produs.lead}>
-      <div className="mt-14 space-y-16 sm:space-y-24">
+    <section id="sus" className="bg-mk-hartie text-mk-text overflow-hidden">
+      <div
+        className={`${LATIME} grid items-center gap-10 pt-8 pb-16 sm:pt-16 lg:grid-cols-12 lg:gap-10 lg:pt-20 lg:pb-24`}
+      >
+        <div className="mk-intra lg:col-span-6">
+          <Supratitlu>{hero.supratitlu}</Supratitlu>
+          <h1 className="font-mk-display mt-4 text-[clamp(2.25rem,4.2vw,3.5rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance">
+            {hero.titlu}
+          </h1>
+          <p className="text-mk-text-slab mt-5 max-w-[46ch] text-[1.125rem] leading-[1.6] text-pretty sm:text-[1.1875rem]">
+            {hero.lead}
+          </p>
+          {/*
+            `data-umami-event`: numele sunt aceleași ca înainte de 21 oct 2026,
+            ca seria de clicuri să se poată compara peste refacere.
+          */}
+          <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
+            <Link
+              href={hero.ctaPrimar.href}
+              data-umami-event="cta-erou"
+              className={BUTON_PRINCIPAL}
+            >
+              {hero.ctaPrimar.eticheta}
+            </Link>
+            <Link
+              href={hero.ctaSecundar.href}
+              data-umami-event="cta-erou-secundar"
+              className={BUTON_SECUNDAR}
+            >
+              {hero.ctaSecundar.eticheta}
+            </Link>
+          </div>
+          <ul className="text-mk-text-slab mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[0.875rem] sm:mt-5 sm:gap-x-5 sm:text-[0.9375rem]">
+            {hero.asigurari.map((asigurare) => (
+              <li key={asigurare} className="flex items-center gap-1.5">
+                <Bifa />
+                {asigurare}
+              </li>
+            ))}
+          </ul>
+          {/* Ascuns pe telefon: împingea captura sub bara de consimțământ.
+              Numărul rămâne în banda de încredere și în subsol. */}
+          <p className="text-mk-text-slab mt-4 hidden text-[0.9375rem] sm:block">
+            {hero.suna}{" "}
+            <a
+              href={CONTACT.telefonLegatura}
+              data-umami-event="telefon-erou"
+              className="text-mk-text inline-flex min-h-11 items-center font-semibold tabular-nums underline-offset-4 hover:underline"
+            >
+              {CONTACT.telefon}
+            </a>
+          </p>
+        </div>
+
+        <div className="relative lg:col-span-6">
+          {/* Fundalul colorat din spatele capturii: singura pată de culoare a eroului. */}
+          <div
+            aria-hidden="true"
+            className="bg-mk-accent-tenta absolute -inset-x-4 -top-6 -bottom-10 -z-0 rounded-[2rem] sm:-inset-x-8 lg:-right-[20vw] lg:-left-10"
+          />
+          <div className="relative pr-[18%] pb-10 sm:pr-[14%] lg:pr-0 lg:pb-14 lg:pl-[8%]">
+            {ecran !== undefined && (
+              <RamaBrowser adresa="administrativo.ro/pontaj">
+                {/* eslint-disable-next-line @next/next/no-img-element --
+                    Fișierele sunt deja WebP în trei lățimi; motivul complet e în
+                    `prin-geam.tsx`. */}
+                <img
+                  src={ecran.sursa}
+                  srcSet={ecran.srcset}
+                  sizes="(min-width: 1240px) 640px, (min-width: 1024px) 52vw, 80vw"
+                  alt={hero.ecranAlt}
+                  width={LATIME_CAPTURA}
+                  height={INALTIME_CAPTURA}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="block h-auto w-full"
+                />
+              </RamaBrowser>
+            )}
+            {telefon !== undefined && (
+              <RamaTelefon clasa="absolute right-0 bottom-0 w-[34%] sm:w-[28%] lg:right-auto lg:-bottom-2 lg:left-0 lg:w-[30%]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- vezi mai sus. */}
+                <img
+                  src={telefon.sursa}
+                  srcSet={telefon.srcset}
+                  sizes="(min-width: 1024px) 200px, 34vw"
+                  alt={hero.telefonAlt}
+                  width={telefon.latime}
+                  height={telefon.inaltime}
+                  // Leneșă: fără `loading`, React 19 o preîncarcă și concurează
+                  // cu captura mare (elementul LCP) pentru banda telefonului.
+                  loading="lazy"
+                  decoding="async"
+                  className="block aspect-[390/700] h-auto w-full object-cover object-top"
+                />
+              </RamaTelefon>
+            )}
+          </div>
+          {/*
+            Al treilea drum, după cont și demonstrație: ecranul viu, fără cont.
+            `<a>`, nu `<Link>`: vitrina e o pagină fără antetul sitului.
+          */}
+          <p className="relative mt-4 lg:pl-[38%]">
+            <a href={hero.demo.href} data-umami-event="demo-leave-erou" className={LEGATURA}>
+              {hero.demo.eticheta}
+              <Sageata />
+            </a>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══ 2. DUREREA ═════════════════════════════════════════════════════════════ */
+
+/** Obiectul din fiecare scenă, desenat — fișierul, mesajul, ștampila. */
+function Artefact({ index, eticheta }: { index: number; eticheta: string }) {
+  if (index === 0) {
+    return (
+      <span className="border-mk-liniatura bg-mk-hartie inline-flex max-w-full items-center gap-2 rounded-lg border px-3 py-2">
+        <span
+          aria-hidden="true"
+          className="bg-mk-co grid h-6 w-6 shrink-0 place-items-center rounded text-[0.6875rem] font-bold text-white"
+        >
+          X
+        </span>
+        <span className="font-mk-date truncate text-[0.8125rem]">{eticheta}</span>
+      </span>
+    );
+  }
+  if (index === 1) {
+    return (
+      <span className="bg-mk-accent-tenta inline-block rounded-2xl rounded-bl-sm px-4 py-2 text-[0.9375rem]">
+        {eticheta}
+      </span>
+    );
+  }
+  return (
+    <span className="border-mk-an text-mk-an inline-block -rotate-3 rounded-md border-2 px-3 py-1 text-[0.8125rem] font-bold tracking-[0.04em] uppercase">
+      {eticheta}
+    </span>
+  );
+}
+
+export function BandaDurere({ text }: ProprietatiBanda) {
+  const { realitatea } = text;
+  return (
+    <Banda
+      id="realitatea"
+      fundal="suprafata"
+      supratitlu={realitatea.supratitlu}
+      titlu={realitatea.titlu}
+      lead={realitatea.lead}
+      aliniereTitlu="larg"
+    >
+      <ul className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
+        {realitatea.scene.map((scena, index) => (
+          <li key={scena.titlu} className="bg-mk-hartie rounded-2xl p-6 sm:p-7">
+            <div className="flex h-12 items-center">
+              <Artefact index={index} eticheta={scena.artefact} />
+            </div>
+            <h3 className="font-mk-display mt-6 text-[1.375rem] leading-[1.2] font-semibold tracking-[-0.015em]">
+              {scena.titlu}
+            </h3>
+            <p className="text-mk-text-slab mt-2 text-[1rem] leading-[1.55]">{scena.text}</p>
+          </li>
+        ))}
+      </ul>
+    </Banda>
+  );
+}
+
+/* ═══ 3. CUM SE LEAGĂ ════════════════════════════════════════════════════════ */
+
+/**
+ * O cerere de concediu urmărită în patru opriri. E o secvență reală, deci
+ * numerotarea are sens. Linia care le leagă e singurul element animat la
+ * derulare de pe sit — vezi `.mk-flux-linie` în `globals.css`.
+ */
+export function BandaFlux({ text }: ProprietatiBanda) {
+  const { flux } = text;
+  return (
+    <Banda id="cum-se-leaga" supratitlu={flux.supratitlu} titlu={flux.titlu} lead={flux.lead}>
+      <ol className="relative mt-12 grid gap-8 lg:grid-cols-4 lg:gap-6">
+        {/* Linia: verticală pe telefon (prin centrul cercurilor), orizontală pe birou. */}
+        <span
+          aria-hidden="true"
+          className="bg-mk-liniatura absolute top-5 bottom-5 left-5 w-0.5 lg:top-5 lg:right-[12.5%] lg:bottom-auto lg:left-[12.5%] lg:h-0.5 lg:w-auto"
+        >
+          <span className="mk-flux-linie bg-mk-accent absolute inset-0 origin-top lg:origin-left" />
+        </span>
+        {flux.pasi.map((pas, index) => (
+          <li
+            key={pas.titlu}
+            className="relative grid grid-cols-[2.5rem_1fr] content-start gap-x-5 lg:grid-cols-1 lg:text-center"
+          >
+            <span
+              aria-hidden="true"
+              className="bg-mk-accent ring-mk-hartie relative z-10 grid h-10 w-10 place-items-center rounded-full text-[1rem] font-semibold text-white ring-8 lg:mx-auto"
+            >
+              {index + 1}
+            </span>
+            <div className="lg:mt-6">
+              <p className="text-mk-accent text-[0.9375rem] font-semibold">{pas.eticheta}</p>
+              <h3 className="font-mk-display mt-1 text-[1.25rem] leading-[1.2] font-semibold tracking-[-0.015em]">
+                {pas.titlu}
+              </h3>
+              <p className="text-mk-text-slab mt-2 text-[0.9375rem] leading-[1.55]">{pas.text}</p>
+              {/* Schița stării, cum ar apărea în aplicație. */}
+              <p className="border-mk-liniatura bg-mk-hartie mt-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[0.8125rem] font-medium">
+                <span aria-hidden="true" className="bg-mk-galben h-2 w-2 rounded-full" />
+                {pas.stare}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-8 lg:text-center">
+        <a href={flux.demo.href} data-umami-event="demo-leave-flux" className={LEGATURA}>
+          {flux.demo.eticheta}
+          <Sageata />
+        </a>
+      </p>
+    </Banda>
+  );
+}
+
+/* ═══ 4. CE FACE ═════════════════════════════════════════════════════════════ */
+
+type Rand = ContinutLanding["produs"]["randuri"][number];
+
+/** Captura unui modul, tăiată din colțul din stânga sus, ca o fereastră deschisă. */
+function Decupaj({ cheie, descriere }: { cheie: string; descriere: string }) {
+  const captura = capturaModulului(cheie);
+  if (captura === undefined) return null;
+  return (
+    <div className="bg-mk-accent-tenta mt-auto overflow-hidden pt-6 pl-6 sm:pl-7">
+      <div className="border-mk-liniatura bg-mk-hartie mk-ridicat h-40 overflow-hidden rounded-tl-xl border-t border-l">
+        {/* eslint-disable-next-line @next/next/no-img-element --
+            WebP gata făcut; `lazy`, fiindcă banda e sub pliu — vezi
+            `preincarcari.test.tsx`. */}
+        <img
+          src={captura.sursa}
+          srcSet={captura.srcset}
+          sizes="(min-width: 1024px) 560px, 140vw"
+          alt={descriere}
+          width={LATIME_CAPTURA}
+          height={INALTIME_CAPTURA}
+          loading="lazy"
+          decoding="async"
+          className="block h-auto w-[150%] max-w-none"
+        />
+      </div>
+    </div>
+  );
+}
+
+function VizualCard({ rand }: { rand: Rand }) {
+  if (rand.captura === "telefon") {
+    const telefon = capturaInalta("portal-pontare");
+    if (telefon === undefined) return null;
+    return (
+      <div className="bg-mk-accent-tenta mt-auto flex h-64 flex-1 items-start justify-center overflow-hidden px-6 pt-8 lg:h-auto">
+        <RamaTelefon clasa="w-[62%] max-w-[15rem] rounded-b-none border-b-0">
+          {/* eslint-disable-next-line @next/next/no-img-element -- vezi `Decupaj`. */}
+          <img
+            src={telefon.sursa}
+            srcSet={telefon.srcset}
+            sizes="16rem"
+            alt={rand.descriereCaptura}
+            width={telefon.latime}
+            height={telefon.inaltime}
+            loading="lazy"
+            decoding="async"
+            className="block h-auto w-full"
+          />
+        </RamaTelefon>
+      </div>
+    );
+  }
+  if (rand.captura !== null)
+    return <Decupaj cheie={rand.captura} descriere={rand.descriereCaptura} />;
+  if (rand.panou === undefined) return null;
+  return (
+    <div className="bg-mk-accent-tenta mt-auto px-5 pt-5 pb-5">
+      <div className="bg-mk-hartie mk-ridicat rounded-xl p-4">
+        <p className="text-mk-text-slab text-[0.8125rem] font-semibold">{rand.panou.titlu}</p>
+        <table className="mt-2 w-full text-left">
+          <tbody>
+            {rand.panou.randuri.map((r) => (
+              <tr key={r.ce} className="border-mk-liniatura border-t">
+                <th scope="row" className="py-2 pr-3 text-[0.875rem] font-medium">
+                  {r.ce}
+                </th>
+                <td className="text-mk-text-slab py-2 text-right text-[0.8125rem]">{r.termen}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="text-mk-text-slab mt-1 text-[0.75rem]">{rand.panou.sursa}</p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Cinci rezultate în cinci carduri, nu nouăsprezece module: catalogul rămâne pe
+ * `/module`. Grila e asimetrică pe birou — telefonul, cel mai înalt, ține
+ * coloana din stânga pe două rânduri.
+ */
+const ASEZARE = ["sm:col-span-2 lg:col-span-1 lg:row-span-2", "", "", "", ""] as const;
+
+export function BandaCeFace({ text }: ProprietatiBanda) {
+  const { produs } = text;
+  return (
+    <Banda
+      id="produs"
+      fundal="suprafata"
+      supratitlu={produs.supratitlu}
+      titlu={produs.titlu}
+      lead={produs.lead}
+    >
+      <ul className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         {produs.randuri.map((rand, index) => (
-          <article key={rand.titlu} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
-            {/*
-              Rândurile alternează partea, ca ochiul să nu alunece pe o singură
-              coloană de text. Ordinea din DOM rămâne text, apoi imagine — e
-              ordinea de citire și pe telefon, unde coloanele se stivuiesc.
-            */}
-            <div className={`lg:col-span-5 ${index % 2 === 1 ? "lg:order-2" : ""}`}>
-              <p className={ETICHETA}>{rand.eticheta}</p>
-              <h3 className="font-mk-display mt-3 text-[clamp(1.375rem,2.2vw,1.875rem)] leading-[1.12] font-semibold tracking-[-0.01em] text-balance">
+          <li
+            key={rand.titlu}
+            className={`bg-mk-hartie border-mk-liniatura flex flex-col overflow-hidden rounded-2xl border ${ASEZARE[index] ?? ""}`}
+          >
+            <div className="p-6">
+              <h3 className="font-mk-display text-[1.375rem] leading-[1.15] font-semibold tracking-[-0.02em]">
                 {rand.titlu}
               </h3>
-              <p className="text-mk-text-slab mt-4 text-[1rem] leading-[1.6] text-pretty">
+              <p className="text-mk-text-slab mt-2 max-w-[48ch] text-[0.9375rem] leading-[1.55]">
                 {rand.text}
               </p>
-              <ul className="border-mk-rigla/40 mt-6 border-t">
-                {rand.puncte.map((punct) => (
-                  <li
-                    key={punct}
-                    className="border-mk-rigla/40 border-b py-2.5 text-[0.9375rem] leading-[1.45]"
-                  >
-                    {punct}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-6 flex flex-wrap gap-x-6 gap-y-1">
+              <p className="mt-2 flex flex-wrap gap-x-6">
                 <Link
                   href={rand.legatura.href}
                   data-umami-event={`produs-${rand.legatura.href.replace(/^\//, "").replaceAll("/", "-")}`}
-                  className="inline-block py-1 text-[0.9375rem] font-medium underline underline-offset-4"
+                  className={LEGATURA}
                 >
                   {rand.legatura.eticheta}
+                  <Sageata />
                 </Link>
-                {/*
-                  Ecranul viu, fără cont. `<a>`, nu `<Link>`: vitrina e o pagină
-                  fără antetul sitului, gândită să fie deschisă singură.
-                */}
                 {rand.demo !== undefined && (
                   <a
                     href={rand.demo.href}
                     data-umami-event={`demo-${rand.demo.href.split("/").pop() ?? ""}`}
-                    className="text-mk-text-slab hover:text-mk-text inline-block py-1 text-[0.9375rem] underline underline-offset-4"
+                    className="text-mk-text-slab hover:text-mk-text inline-flex min-h-11 items-center text-[0.9375rem] underline underline-offset-4"
                   >
                     {rand.demo.eticheta}
                   </a>
                 )}
               </p>
             </div>
-            <div className={`lg:col-span-7 ${index % 2 === 1 ? "lg:order-1" : ""}`}>
-              <VizualRand rand={rand} text={text} />
-            </div>
-          </article>
-        ))}
-      </div>
-
-      {/*
-        Catalogul, generat din `text.module` — NU scris de mână în `produs`.
-        Așa pagina de start trimite la fiecare pagină de modul și nu poate rămâne
-        în urmă când apare un modul nou (poarta din `continut.test.ts`).
-      */}
-      <div className="border-mk-rigla mt-20 border-t pt-10 sm:mt-28">
-        <h3 className="font-mk-display text-[clamp(1.25rem,1.8vw,1.5rem)] leading-[1.15] font-semibold">
-          {produs.restTitlu}
-        </h3>
-        {/*
-          Cutii de aceeași mărime, nu liste pe grupe. Pe grupe, coloanele ieșeau
-          inegale — șapte module la Personal, unul la Comunicare — și banda arăta
-          ca un sitemap cu goluri (reclamat pe 7 oct 2026). Grupa rămâne, ca
-          etichetă mono în colțul cutiei; ordinea e tot cea din catalog.
-
-          A douăzecea cutie e legătura spre `/module`: închide grila de patru
-          coloane fără un loc gol pe ultimul rând.
-        */}
-        <ul className="mt-8 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-          {text.module.grupuri.flatMap((grup) =>
-            grup.module.map((modul) => (
-              <li key={modul.cheie}>
-                <Link
-                  href={`/module/${slugModul(modul.cheie)}`}
-                  className="border-mk-rigla/60 hover:border-mk-text hover:bg-mk-activ-hartie flex h-full flex-col border p-3 transition-colors sm:p-4"
-                >
-                  <span className={ETICHETA}>{grup.titlu}</span>
-                  <span className="font-mk-display mt-2 text-[1rem] leading-[1.2] font-semibold sm:text-[1.0625rem]">
-                    {modul.titlu}
-                  </span>
-                  {/*
-                    Prima frază a descrierii din catalog — aceeași în ambele limbi
-                    prin `text.module`. Pe telefon rămâne doar numele: două coloane
-                    de cutii cu text ar fi luat trei ecrane.
-                  */}
-                  <span className="mt-1.5 hidden sm:block">
-                    {/* `line-clamp` cere `display: -webkit-box`; pe același element,
-                        `sm:block` l-ar suprascrie și textul n-ar mai fi tăiat. */}
-                    <span className="text-mk-text-slab line-clamp-2 text-[0.8125rem] leading-[1.5]">
-                      {primaFraza(modul.text)}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            )),
-          )}
-          <li>
-            <Link
-              href={produs.legaturaModule.href}
-              className="bg-mk-cerneala text-mk-text-inv flex h-full flex-col justify-between gap-4 p-3 transition-opacity hover:opacity-90 sm:p-4"
-            >
-              <span className="font-mk-display text-[1rem] leading-[1.2] font-semibold sm:text-[1.0625rem]">
-                {produs.legaturaModule.eticheta}
-              </span>
-              {/* SVG, nu „→”: săgeata nu e în subsetul `latin` al fontului și ar
-                  cădea pe fontul sistemului. */}
-              <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5" fill="none">
-                <path
-                  d="M3 10h13M11 5l5 5-5 5"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="square"
-                />
-              </svg>
-            </Link>
+            <VizualCard rand={rand} />
           </li>
-        </ul>
+        ))}
+      </ul>
+      <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <Link href={produs.legaturaModule.href} className={LEGATURA}>
+          {produs.legaturaModule.eticheta}
+          <Sageata />
+        </Link>
+        <p className="text-mk-text-slab text-[0.8125rem]">{produs.notaCaptura}</p>
       </div>
     </Banda>
   );
 }
 
-/** Ce stă lângă textul unui rând: ecranul modulului, telefonul, sau panoul. */
-function VizualRand({ rand, text }: { readonly rand: Rand; readonly text: ContinutLanding }) {
-  if (rand.captura === "telefon") return <Telefon descriere={rand.descriereCaptura} />;
-  if (rand.captura !== null) {
-    return <Ecran cheie={rand.captura} descriere={rand.descriereCaptura} text={text} />;
-  }
-  if (rand.panou === undefined) return null;
-
-  return (
-    <div className="border-mk-rigla border">
-      <p className={`${ETICHETA} px-5 pt-5`}>{rand.panou.titlu}</p>
-      <table className="mt-3 w-full text-left">
-        <tbody>
-          {rand.panou.randuri.map((r) => (
-            <tr key={r.ce} className="border-mk-rigla/40 border-t align-baseline">
-              <th scope="row" className="px-5 py-3.5 text-[0.9375rem] leading-[1.4] font-medium">
-                {r.ce}
-              </th>
-              <td className="font-mk-date text-mk-text-slab px-5 py-3.5 text-[0.8125rem] leading-[1.45]">
-                {r.termen}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="text-mk-text-slab border-mk-rigla/40 border-t px-5 py-3 text-[0.75rem] leading-[1.5]">
-        {rand.panou.sursa}
-      </p>
-    </div>
-  );
-}
-
-/**
- * Ecranul unui modul, mărit la apăsare.
- *
- * Mecanica e copiată din `prin-geam.tsx`, intenționat, nu abstractizată — vezi
- * nota din `in-mana.tsx`. Diferența: aici textele vin din conținut, nu sunt
- * scrise în română în componentă, fiindcă banda se randează și pe `/en`.
- */
-function Ecran({
-  cheie,
-  descriere,
-  text,
-}: {
-  readonly cheie: string;
-  readonly descriere: string;
-  readonly text: ContinutLanding;
-}) {
-  const captura = capturaModulului(cheie);
-  if (captura === undefined) return null;
-  const idMarit = `ecran-${cheie}`;
-
-  return (
-    <figure>
-      <button
-        type="button"
-        popoverTarget={idMarit}
-        className="border-mk-rigla bg-mk-hartie block w-full cursor-zoom-in border p-2 text-left"
-        aria-label={`${descriere} — ${text.produs.mareste}`}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element --
-            Fișierele sunt deja WebP în două lățimi; motivul complet e în
-            `prin-geam.tsx`. */}
-        <img
-          src={captura.sursa}
-          srcSet={captura.srcset}
-          sizes="(min-width: 1240px) 680px, (min-width: 1024px) 55vw, 92vw"
-          alt={descriere}
-          width={LATIME_CAPTURA}
-          height={INALTIME_CAPTURA}
-          loading="lazy"
-          decoding="async"
-          className="block h-auto w-full"
-        />
-      </button>
-      <figcaption className="text-mk-text-slab mt-3 text-[0.8125rem] leading-[1.5]">
-        {text.produs.notaCaptura}
-      </figcaption>
-      <div
-        id={idMarit}
-        popover="auto"
-        className="backdrop:bg-mk-cerneala/85 max-h-[92dvh] max-w-[96vw] border-0 bg-transparent p-0"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- vezi mai sus.
-            `lazy`: fără el, React preîncarcă imaginea mare deși fereastra e
-            închisă — vezi `preincarcari.test.tsx`. */}
-        <img
-          src={captura.sursa}
-          alt={descriere}
-          width={LATIME_CAPTURA}
-          height={INALTIME_CAPTURA}
-          loading="lazy"
-          decoding="async"
-          className="block h-auto max-h-[92dvh] w-auto max-w-full"
-        />
-        <button
-          type="button"
-          popoverTarget={idMarit}
-          popoverTargetAction="hide"
-          className="font-mk-date bg-mk-cerneala text-mk-text-inv absolute top-2 right-2 px-3 py-1.5 text-[0.6875rem] tracking-[0.14em] uppercase"
-        >
-          {text.produs.inchide}
-        </button>
-      </div>
-    </figure>
-  );
-}
-
-/**
- * Ecranul de pontare din portal, pe un telefon real de 390px.
- *
- * Nu se mărește: e deja la scara la care îl vede omul în mână. Lățimea e
- * plafonată ca imaginea înaltă să nu întindă rândul pe două ecrane.
- */
-function Telefon({ descriere }: { readonly descriere: string }) {
-  const captura = capturaInalta("portal-pontare");
-  if (captura === undefined) return null;
-
-  return (
-    <div className="flex justify-center lg:justify-start">
-      <div className="border-mk-rigla bg-mk-hartie w-full max-w-[14rem] border p-2 lg:max-w-[18rem]">
-        {/* eslint-disable-next-line @next/next/no-img-element -- vezi `Ecran`. */}
-        <img
-          src={captura.sursa}
-          srcSet={captura.srcset}
-          sizes="(min-width: 1024px) 18rem, 14rem"
-          alt={descriere}
-          width={captura.latime}
-          height={captura.inaltime}
-          loading="lazy"
-          decoding="async"
-          className="block h-auto w-full"
-        />
-      </div>
-    </div>
-  );
-}
+/* ═══ 5. PENTRU CINE ═════════════════════════════════════════════════════════ */
 
 export function BandaPentruCine({ text }: ProprietatiBanda) {
   const { pentruCine } = text;
-
   return (
     <Banda
       id="pentru-cine"
@@ -318,261 +499,319 @@ export function BandaPentruCine({ text }: ProprietatiBanda) {
       titlu={pentruCine.titlu}
       lead={pentruCine.lead}
     >
-      <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {pentruCine.roluri.map((rol) => (
-          <div key={rol.cine} className="border-mk-rigla/40 flex flex-col border-t pt-5">
-            <h3 className="font-mk-display text-[clamp(1.125rem,1.4vw,1.375rem)] leading-[1.18] font-semibold">
+          <li key={rol.cine} className="border-mk-accent flex flex-col border-l-2 pl-5">
+            <h3 className="font-mk-display text-[1.25rem] leading-[1.2] font-semibold tracking-[-0.015em]">
               {rol.cine}
             </h3>
-            <p className="text-mk-text-slab mt-3 flex-1 text-[0.9375rem] leading-[1.6]">
-              {rol.text}
-            </p>
-            <Link
-              href={rol.legatura.href}
-              className="mt-4 inline-block py-1 text-[0.9375rem] underline underline-offset-4"
-            >
+            <p className="text-mk-text-slab mt-2 flex-1 text-[1rem] leading-[1.55]">{rol.text}</p>
+            <Link href={rol.legatura.href} className={`${LEGATURA} mt-2`}>
               {rol.legatura.eticheta}
+              <Sageata />
             </Link>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </Banda>
   );
 }
 
+/* ═══ 6. UNELTE GRATUITE ═════════════════════════════════════════════════════ */
+
 /**
- * Uneltele gratuite. Prima — calculatorul — ia două coloane: e unealta cu cea
- * mai mare cerere din toată cercetarea de cuvinte cheie.
+ * Uneltele sunt motorul de trafic al sitului (cercetarea din 6 oct): pagina de
+ * start, cea mai legată pagină, trebuie să ducă la fiecare. Primele patru au
+ * card — calculatorul de salariu primul și mai mare; restul uneltelor și toate
+ * ghidurile rămân legături, deci numărul legăturilor interne nu scade.
  */
 export function BandaUnelte({ text }: ProprietatiBanda) {
   const { unelteGratuite } = text;
+  const [primul, ...restul] = unelteGratuite.unelte;
+  const cuCard = restul.slice(0, 3);
+  const inLista = restul.slice(3);
 
   return (
     <Banda
       id="unelte"
+      fundal="suprafata"
       supratitlu={unelteGratuite.supratitlu}
       titlu={unelteGratuite.titlu}
       lead={unelteGratuite.lead}
     >
-      <ul className="mt-12 grid gap-px sm:grid-cols-2 lg:grid-cols-4">
-        {unelteGratuite.unelte.map((unealta, index) => (
-          <li key={unealta.href} className={index === 0 ? "sm:col-span-2" : ""}>
+      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {primul !== undefined && (
+          <li className="sm:col-span-2">
+            <Link
+              href={primul.href}
+              data-umami-event={`unealta-${primul.href.split("/").pop() ?? ""}`}
+              className="mk-cerneala bg-mk-cerneala text-mk-text-inv group flex h-full flex-col rounded-2xl p-6 transition-colors sm:p-7"
+            >
+              <span className="text-mk-accent-inv text-[0.875rem] font-semibold">
+                {primul.formate}
+              </span>
+              <span className="font-mk-display mt-2 text-[1.625rem] leading-[1.15] font-semibold tracking-[-0.02em]">
+                {primul.titlu}
+              </span>
+              <span className="text-mk-text-inv-slab mt-2 flex-1 text-[0.9375rem] leading-[1.55]">
+                {primul.text}
+              </span>
+              <span className="bg-mk-accent group-hover:bg-mk-accent-apasat mt-6 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg px-4 text-[0.9375rem] font-semibold text-white transition-colors">
+                {unelteGratuite.butonPrimul}
+                <Sageata />
+              </span>
+            </Link>
+          </li>
+        )}
+        {cuCard.map((unealta) => (
+          <li key={unealta.href}>
             <Link
               href={unealta.href}
               data-umami-event={`unealta-${unealta.href.split("/").pop() ?? ""}`}
-              className={`border-mk-rigla hover:border-mk-text flex h-full flex-col border p-4 transition-colors sm:p-5 ${
-                index === 0 ? "bg-mk-activ-hartie" : ""
-              }`}
+              className="bg-mk-hartie border-mk-liniatura hover:border-mk-accent flex h-full flex-col rounded-2xl border p-6 transition-colors"
             >
-              <span
-                className={`font-mk-display leading-[1.2] font-semibold ${
-                  index === 0 ? "text-[1.375rem]" : "text-[1.125rem]"
-                }`}
-              >
+              <span className="text-mk-accent text-[0.875rem] font-semibold">
+                {unealta.formate}
+              </span>
+              <span className="font-mk-display mt-2 text-[1.1875rem] leading-[1.2] font-semibold tracking-[-0.01em]">
                 {unealta.titlu}
               </span>
-              {/*
-                Pe telefon, șapte carduri cu descriere luau aproape două ecrane.
-                Acolo rămân titlul și formatele — exact ce decide clicul.
-              */}
-              <span className="text-mk-text-slab mt-2 hidden flex-1 text-[0.875rem] leading-[1.55] sm:block">
+              <span className="text-mk-text-slab mt-2 text-[0.9375rem] leading-[1.5]">
                 {unealta.text}
               </span>
-              <span className={`${ETICHETA} mt-2 sm:mt-4`}>{unealta.formate}</span>
             </Link>
           </li>
         ))}
       </ul>
 
-      <div className="mt-10 grid gap-4 lg:grid-cols-12">
-        <p className={`${ETICHETA} lg:col-span-3 lg:pt-1.5`}>{unelteGratuite.ghiduriTitlu}</p>
-        <ul className="flex flex-wrap gap-x-6 gap-y-1 lg:col-span-9">
-          {unelteGratuite.ghiduri.map((ghid) => (
-            <li key={ghid.href}>
-              <Link
-                href={ghid.href}
-                className="inline-block py-1 text-[0.9375rem] underline underline-offset-4"
-              >
-                {ghid.eticheta}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <div className="mt-8 grid gap-8 lg:grid-cols-2">
+        <div>
+          <h3 className="text-[1rem] font-semibold">{unelteGratuite.alteleTitlu}</h3>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {inLista.map((unealta) => (
+              <li key={unealta.href}>
+                <Link
+                  href={unealta.href}
+                  data-umami-event={`unealta-${unealta.href.split("/").pop() ?? ""}`}
+                  className="bg-mk-hartie border-mk-liniatura hover:border-mk-accent inline-flex min-h-11 items-center rounded-full border px-4 text-[0.9375rem] transition-colors"
+                >
+                  {unealta.titlu}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 className="text-[1rem] font-semibold">{unelteGratuite.ghiduriTitlu}</h3>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {unelteGratuite.ghiduri.map((ghid) => (
+              <li key={ghid.href}>
+                <Link
+                  href={ghid.href}
+                  className="bg-mk-hartie border-mk-liniatura hover:border-mk-accent inline-flex min-h-11 items-center rounded-full border px-4 text-[0.9375rem] transition-colors"
+                >
+                  {ghid.eticheta}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <Link
-        href={unelteGratuite.legaturaToate.href}
-        className="mt-6 inline-block py-1 text-[0.9375rem] font-medium underline underline-offset-4"
-      >
+      <Link href={unelteGratuite.legaturaToate.href} className={`${LEGATURA} mt-6`}>
         {unelteGratuite.legaturaToate.eticheta}
+        <Sageata />
       </Link>
     </Banda>
   );
 }
+
+/* ═══ 7. PREȚUL ══════════════════════════════════════════════════════════════ */
 
 /**
- * Promisiunile, în locul recomandărilor pe care nu le avem încă. Două coloane
- * de rânduri numerotate cu liniuță, nu carduri: se citesc ca o listă de
- * angajamente, nu ca o grilă de funcții.
+ * O cifră, ce include, „nu pe angajat” și drumul spre `/preturi`. Sumele vin
+ * din `preturi.ts`: prețul nucleului și cel mai mic preț de modul, calculat —
+ * scris de mână, ar rămâne în urmă la prima schimbare de tarif.
  */
-export function BandaPromisiuni({ text }: ProprietatiBanda) {
-  const { promisiuni } = text;
+export function BandaPret({ text }: ProprietatiBanda) {
+  const { pretScurt } = text;
+  const celMaiIeftinModul = Math.min(...Object.values(PRETURI_MODULE));
 
   return (
-    <Banda
-      id="promisiuni"
-      supratitlu={promisiuni.supratitlu}
-      titlu={promisiuni.titlu}
-      lead={promisiuni.lead}
-    >
-      <ul className="mt-12 grid gap-x-12 md:grid-cols-2">
-        {promisiuni.puncte.map((punct) => (
-          <li
-            key={punct.titlu}
-            className="border-mk-rigla/40 grid grid-cols-[2rem_1fr] border-t py-5"
-          >
-            <span aria-hidden="true" className="font-mk-date text-mk-text-slab text-[0.9375rem]">
-              —
+    <Banda id="preturi">
+      <div className="bg-mk-accent-tenta grid gap-10 rounded-3xl p-6 sm:p-10 lg:grid-cols-12 lg:p-14">
+        <div className="lg:col-span-7">
+          <Supratitlu>{pretScurt.supratitlu}</Supratitlu>
+          <h2 className={`${TITLU_SECTIUNE} mt-3 max-w-[22ch]`}>{pretScurt.titlu}</h2>
+          <p className="mt-8 flex flex-wrap items-baseline gap-x-3">
+            <span className="font-mk-display text-[clamp(4rem,9vw,6rem)] leading-[0.9] font-semibold tracking-[-0.04em] tabular-nums">
+              {PRET_NUCLEU}
             </span>
-            <span>
-              <span className="font-mk-display block text-[1.1875rem] leading-[1.25] font-semibold">
-                {punct.titlu}
-              </span>
-              <span className="text-mk-text-slab mt-1.5 block text-[0.9375rem] leading-[1.6]">
-                {punct.text}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </Banda>
-  );
-}
-
-/** Pe cerneală: singura bandă întunecată din mijlocul paginii, cum era și încrederea. */
-export function BandaSiguranta({ text }: ProprietatiBanda) {
-  const { siguranta } = text;
-
-  return (
-    <Banda
-      id="siguranta"
-      fundal="cerneala"
-      supratitlu={siguranta.supratitlu}
-      titlu={siguranta.titlu}
-      lead={siguranta.lead}
-    >
-      <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-        {siguranta.puncte.map((punct) => (
-          <div key={punct.titlu} className="border-mk-rigla-inv border-t pt-5">
-            <h3 className="font-mk-display text-[1.1875rem] leading-[1.2] font-semibold">
-              {punct.titlu}
-            </h3>
-            <p className="text-mk-text-inv-slab mt-3 text-[0.9375rem] leading-[1.6]">
-              {punct.text}
-            </p>
+            <span className="font-mk-display text-[1.5rem] font-semibold">lei</span>
+          </p>
+          <p className="text-mk-text-slab mt-3 max-w-[40ch] text-[1.0625rem] leading-[1.5]">
+            {pretScurt.pentru}
+          </p>
+        </div>
+        <div className="flex flex-col justify-between gap-8 lg:col-span-5">
+          <ul className="space-y-3">
+            {pretScurt.include.map((ce) => (
+              <li key={ce} className="flex items-center gap-3 text-[1.0625rem] font-medium">
+                <Bifa />
+                {ce}
+              </li>
+            ))}
+            <li className="text-mk-text-slab border-mk-accent/20 border-t pt-3 text-[0.9375rem] leading-[1.5]">
+              {pretScurt.moduleDeLa} {lunar(celMaiIeftinModul, text.limba)}.
+            </li>
+          </ul>
+          <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+            <Link
+              href={text.hero.ctaPrimar.href}
+              data-umami-event="cta-pret-acasa"
+              className={BUTON_PRINCIPAL}
+            >
+              {text.hero.ctaPrimar.eticheta}
+            </Link>
+            <Link href={pretScurt.legatura.href} className={BUTON_SECUNDAR}>
+              {pretScurt.legatura.eticheta}
+            </Link>
           </div>
-        ))}
-      </div>
-      <Link
-        href={siguranta.legatura.href}
-        className="bg-mk-hartie text-mk-cerneala mt-12 inline-flex h-12 items-center rounded px-6 text-[0.9375rem] font-medium transition-opacity hover:opacity-90"
-      >
-        {siguranta.legatura.eticheta}
-      </Link>
-    </Banda>
-  );
-}
-
-/** Singurul loc numerotat de pe pagină: aici ordinea chiar e obligatorie. */
-export function BandaIncepe({ text }: ProprietatiBanda) {
-  const { incepe } = text;
-
-  return (
-    <Banda id="incepe" supratitlu={incepe.supratitlu} titlu={incepe.titlu} lead={incepe.lead}>
-      <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-        {incepe.pasi.map((pas, index) => (
-          <li key={pas.titlu} className="border-mk-rigla/40 border-t pt-5">
-            <p className="font-mk-date text-[1.5rem] leading-none tabular-nums">{index + 1}</p>
-            <h3 className="font-mk-display mt-4 text-[1.1875rem] leading-[1.2] font-semibold">
-              {pas.titlu}
-            </h3>
-            <p className="text-mk-text-slab mt-2 text-[0.9375rem] leading-[1.55]">{pas.text}</p>
-          </li>
-        ))}
-      </ol>
-      <div className="border-mk-rigla/40 mt-12 flex flex-col items-start gap-5 border-t pt-8 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-[58ch] text-[1rem] leading-[1.6]">{incepe.alternativa.text}</p>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href={text.hero.ctaPrimar.href}
-            data-umami-event="cta-incepe"
-            className="bg-mk-cerneala text-mk-text-inv inline-flex h-12 items-center rounded px-6 text-[0.9375rem] font-medium transition-opacity hover:opacity-90"
-          >
-            {text.hero.ctaPrimar.eticheta}
-          </Link>
-          <Link
-            href={incepe.alternativa.legatura.href}
-            data-umami-event="cta-incepe-demo"
-            className="border-mk-rigla hover:border-mk-text inline-flex h-12 items-center rounded border px-6 text-[0.9375rem] font-medium transition-colors"
-          >
-            {incepe.alternativa.legatura.eticheta}
-          </Link>
         </div>
       </div>
     </Banda>
   );
 }
 
+/* ═══ 8. ÎNCREDERE ȘI START ══════════════════════════════════════════════════ */
+
 /**
- * Întrebările scurte, pe `<details>` nativ. Fără `FAQPage` — motivul e în
- * `BandaIntrebari` din `comercial.tsx`.
+ * Cine suntem, ce ne asumăm, unde stau datele, cinci întrebări și butonul de
+ * final — totul într-o bandă: e răspunsul la „pot să am încredere?”, citit de
+ * cine a ajuns până aici.
+ *
+ * Fără nume și fotografii de fondatori: decizia e a lor (raportul, §12). Până
+ * atunci, firma, orașul și telefonul la care răspunde un om.
+ *
+ * Întrebările nu se marchează cu `FAQPage`: rezultatele îmbogățite s-au retras
+ * pe 7 mai 2026 (vezi `BandaIntrebari` din `comercial.tsx`).
  */
-export function BandaIntrebariScurte({ text }: ProprietatiBanda) {
-  const { intrebariScurte } = text;
+export function BandaIncredere({ text }: ProprietatiBanda) {
+  const { promisiuni, intrebariScurte, final, hero } = text;
 
   return (
-    <Banda
-      id="intrebari-scurte"
-      supratitlu={intrebariScurte.supratitlu}
-      titlu={intrebariScurte.titlu}
-    >
-      <div className="border-mk-rigla/40 mt-10 border-t">
-        {intrebariScurte.intrebari.map((intrebare) => (
-          <details key={intrebare.q} className="border-mk-rigla/40 group border-b">
-            <summary className="flex cursor-pointer list-none items-baseline justify-between gap-6 py-4 text-[1.0625rem] leading-[1.4] font-medium [&::-webkit-details-marker]:hidden">
-              {intrebare.q}
-              <span
-                aria-hidden="true"
-                className="font-mk-date text-mk-text-slab shrink-0 text-[0.875rem] group-open:hidden"
-              >
-                +
-              </span>
-              <span
-                aria-hidden="true"
-                className="font-mk-date text-mk-text-slab hidden shrink-0 text-[0.875rem] group-open:inline"
-              >
-                −
-              </span>
-            </summary>
-            <div className="max-w-[72ch] pb-5">
-              <p className="text-mk-text-slab text-[0.9375rem] leading-[1.6]">{intrebare.a}</p>
-              {intrebare.legatura !== undefined && (
-                <Link
-                  href={intrebare.legatura.href}
-                  className="mt-2 inline-block py-1 text-[0.9375rem] underline underline-offset-4"
-                >
-                  {intrebare.legatura.eticheta}
-                </Link>
-              )}
-            </div>
-          </details>
-        ))}
+    <Banda id="siguranta" fundal="suprafata">
+      <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5">
+          <Supratitlu>{promisiuni.supratitlu}</Supratitlu>
+          <h2 className={`${TITLU_SECTIUNE} mt-3`}>{promisiuni.titlu}</h2>
+          <p className="text-mk-text-slab mt-5 text-[1.0625rem] leading-[1.6]">{promisiuni.lead}</p>
+          <div id="contact" className="bg-mk-hartie mt-8 scroll-mt-24 rounded-2xl p-6">
+            <p className="text-[0.9375rem] leading-[1.55]">
+              {text.contact.cine.replace("{firma}", FIRMA.denumire).replace("{oras}", FIRMA.oras)}
+            </p>
+            <a
+              href={CONTACT.telefonLegatura}
+              data-umami-event="telefon-incredere"
+              className="font-mk-display mt-3 inline-flex min-h-11 items-center text-[1.75rem] font-semibold tracking-[-0.01em] tabular-nums"
+            >
+              {CONTACT.telefon}
+            </a>
+            <p className="text-mk-text-slab text-[0.875rem]">{text.contact.program}</p>
+          </div>
+        </div>
+        <div className="lg:col-span-7 lg:pt-12">
+          <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
+            {promisiuni.puncte.map((punct) => (
+              <li key={punct.titlu} className="flex gap-3">
+                <span className="bg-mk-accent mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full">
+                  <Bifa clasa="h-4 w-4 text-white" />
+                </span>
+                <span>
+                  <span className="font-mk-display block text-[1.1875rem] leading-[1.25] font-semibold">
+                    {punct.titlu}
+                  </span>
+                  <span className="text-mk-text-slab mt-1 block text-[0.9375rem] leading-[1.55]">
+                    {punct.text}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-14 flex flex-wrap items-baseline justify-between gap-x-6">
+            <h3 className="font-mk-display text-[1.5rem] leading-[1.2] font-semibold tracking-[-0.015em]">
+              {intrebariScurte.titlu}
+            </h3>
+            <Link href={intrebariScurte.legatura.href} className={LEGATURA}>
+              {intrebariScurte.legatura.eticheta}
+              <Sageata />
+            </Link>
+          </div>
+          <div className="divide-mk-liniatura border-mk-liniatura mt-4 divide-y border-y">
+            {intrebariScurte.intrebari.map((intrebare) => (
+              <details key={intrebare.q} className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-4 text-[1.125rem] leading-[1.4] font-semibold [&::-webkit-details-marker]:hidden">
+                  {intrebare.q}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    className="text-mk-accent h-5 w-5 shrink-0 transition-transform group-open:rotate-45"
+                    fill="none"
+                  >
+                    <path
+                      d="M10 4v12M4 10h12"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </summary>
+                <div className="max-w-[64ch] pb-5">
+                  <p className="text-mk-text-slab text-[1rem] leading-[1.6]">{intrebare.a}</p>
+                  {intrebare.legatura !== undefined && (
+                    <Link href={intrebare.legatura.href} className={`${LEGATURA} mt-1`}>
+                      {intrebare.legatura.eticheta}
+                    </Link>
+                  )}
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
       </div>
-      <Link
-        href={intrebariScurte.legatura.href}
-        className="mt-6 inline-block py-1 text-[0.9375rem] font-medium underline underline-offset-4"
+
+      <div
+        id="incepe"
+        className="mk-cerneala bg-mk-cerneala text-mk-text-inv mt-14 scroll-mt-24 rounded-3xl px-6 py-12 text-center sm:px-12 sm:py-14"
       >
-        {intrebariScurte.legatura.eticheta}
-      </Link>
+        <h2 className={`${TITLU_SECTIUNE} mx-auto max-w-[22ch]`}>{final.titlu}</h2>
+        <p className="text-mk-text-inv-slab mx-auto mt-4 max-w-[52ch] text-[1.0625rem] leading-[1.6]">
+          {final.text}
+        </p>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link
+            href={hero.ctaPrimar.href}
+            data-umami-event="cta-incepe"
+            className={BUTON_PRINCIPAL}
+          >
+            {hero.ctaPrimar.eticheta}
+          </Link>
+          <Link
+            href={hero.ctaSecundar.href}
+            data-umami-event="cta-incepe-demo"
+            className="border-mk-rigla-inv hover:border-mk-text-inv inline-flex min-h-12 items-center justify-center rounded-lg border px-6 py-3 text-[1rem] font-semibold transition-colors"
+          >
+            {hero.ctaSecundar.eticheta}
+          </Link>
+        </div>
+        <ul className="text-mk-text-inv-slab mt-6 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-[0.9375rem]">
+          {hero.asigurari.map((asigurare) => (
+            <li key={asigurare} className="flex items-center gap-1.5">
+              <Bifa clasa="text-mk-accent-inv" />
+              {asigurare}
+            </li>
+          ))}
+        </ul>
+      </div>
     </Banda>
   );
 }

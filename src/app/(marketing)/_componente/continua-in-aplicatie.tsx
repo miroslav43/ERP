@@ -39,7 +39,7 @@ export function ContinuaInAplicatie({
           <Link
             href={adresaInregistrare(unealta, "dupa-document")}
             data-umami-event={`cta-${unealta}`}
-            className="bg-mk-cerneala text-mk-text-inv inline-flex min-h-12 items-center rounded px-6 py-3 text-[0.9375rem] font-medium transition-opacity hover:opacity-90"
+            className="bg-mk-accent hover:bg-mk-accent-apasat inline-flex min-h-12 items-center rounded-lg px-6 py-3 text-[0.9375rem] font-semibold text-white transition-colors"
           >
             {RO.hero.ctaPrimar.eticheta}
           </Link>

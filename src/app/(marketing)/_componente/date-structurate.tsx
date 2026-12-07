@@ -47,7 +47,7 @@ const ORGANIZATIE = {
   legalName: FIRMA.denumire,
   // Cine e firma, într-o frază: fără ea, un motor care descrie entitatea
   // compune singur descrierea din fragmente (auditul din 7 oct 2026).
-  description: `Administrativo e aplicația de administrare a personalului făcută de ${FIRMA.denumire}, din ${FIRMA.oras}, pentru firmele din România cu 5–50 de angajați: pontaj, concedii, dosare de personal, salarizare și REGES-ONLINE.`,
+  description: `Administrativo e aplicația de administrare a personalului făcută de ${FIRMA.denumire}, din ${FIRMA.oras}, pentru firmele din România cu 10–150 de angajați: pontaj, concedii, dosare de personal, salarizare și REGES-ONLINE.`,
   url: ADRESA_SITE,
   // Raster, nu SVG: Google cere pentru `Organization.logo` o imagine PNG, JPG
   // sau WebP de cel puțin 112×112 (auditul SEO din 6 oct 2026, #14). Până atunci

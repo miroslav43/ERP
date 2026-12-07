@@ -47,9 +47,7 @@ export function PrinGeam({ cheie, titlu }: { readonly cheie: string; readonly ti
     <section className="bg-mk-hartie text-mk-text">
       <div className="max-w-mk mx-auto w-full px-[clamp(1rem,4vw,2.5rem)]">
         <div className="border-mk-rigla border-t py-16 sm:py-24">
-          <p className="font-mk-date text-mk-text-slab text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
-            Ecran real
-          </p>
+          <p className="text-mk-accent text-[0.875rem] font-semibold">Ecran real</p>
 
           <figure className="mt-6">
             {/*

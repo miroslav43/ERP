@@ -255,7 +255,7 @@ export default async function PaginaCalculatorConcediu({ searchParams }: Proprie
           <Link
             href={adresaInregistrare("calculator-zile-concediu", "banda")}
             data-umami-event="cta-calculator-concediu"
-            className="bg-mk-cerneala text-mk-text-inv inline-flex h-12 items-center rounded px-6 text-[0.9375rem] font-medium transition-opacity hover:opacity-90"
+            className="bg-mk-accent hover:bg-mk-accent-apasat inline-flex h-12 items-center rounded-lg px-6 text-[0.9375rem] font-semibold text-white transition-colors"
           >
             {RO.hero.ctaPrimar.eticheta}
           </Link>
