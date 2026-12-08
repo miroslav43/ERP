@@ -23,6 +23,7 @@ tabele:
     role_permissions,
     hr_document_templates,
     hr_issued_documents,
+    reges_evenimente,
   ]
 permisiuni:
   [
@@ -35,14 +36,15 @@ permisiuni:
     users:update,
     departments:update,
     payroll:create,
+    reges:read,
   ]
 capcane: [10, 11, 22, 30]
 citeste_daca:
   - "CNP/IBAN care nu se văd → [[rol/hr]]"
   - "coloană inexistentă la SELECT → [[date/pontaj]]"
   - "importul din Excel, `import_uploads`, refuzul identic pentru fișa din altă firmă → [[modul/angajati/import-si-sonde]]"
-scris_pe: cd77c37564a0a2474dda087e9d2ec85035b57e46
-scris_la: 2026-10-25
+scris_pe: 4f29bd67c3b0529a508a4a974be08571cc2d301d
+scris_la: 2026-12-08
 tags: [modul, hr, nucleu]
 ---
 
@@ -66,15 +68,15 @@ active.
 
 ## Rute și cine ajunge
 
-| Rută                                             | Poartă                                                                                                                                                                                                                                                              |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/angajati`, `/angajati/nou`, `/angajati/import` | `nucleu`; crearea și importul cer `employees:create` **all**                                                                                                                                                                                                        |
-| `/angajati/[id]`                                 | citirea fișei, la scope-ul de pe `employees:read`; butoanele cer `employees:update` all, `employees:invite` all, `employees:delete` all, `payroll:create` all, `users:update` all, `roles:update` team, `evaluations:*` team (redeschiderea unei evaluări: **all**) |
-| `/angajati/[id]/editeaza`                        | `employees:update` **all** — `team` nu deschide ecranul                                                                                                                                                                                                             |
-| `/angajati/[id]/documente`                       | `employees:read`; încărcarea pe `employees:update`, ștergerea pe `employees:delete`, emiterea pe `employees:create` all, anularea unui document emis pe `employees:update` **all**                                                                                  |
-| `/angajati/[id]/permisiuni`                      | `roles:update` team **și** `employees:read` diferit de `none`: fișa se citește la scope-ul cititorului, deci managerul ajunge la subordonat, iar un ne-subordonat rămâne 404                                                                                        |
-| `/angajati/sabloane-documente`, `…/[cod]`        | `employees:update` **all** — aceeași poartă ca `hr_templates_update`                                                                                                                                                                                                |
-| `/angajati/sabloane-documente/nou`               | `employees:create` **all** — ca `hr_templates_insert`                                                                                                                                                                                                               |
+| Rută                                             | Poartă                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/angajati`, `/angajati/nou`, `/angajati/import` | `nucleu`; crearea și importul cer `employees:create` **all**                                                                                                                                                                                                                                                                                                                   |
+| `/angajati/[id]`                                 | citirea fișei, la scope-ul de pe `employees:read`; butoanele cer `employees:update` all, `employees:invite` all, `employees:delete` all, `payroll:create` all, `users:update` all, `roles:update` team, `evaluations:*` team (redeschiderea unei evaluări: **all**); legătura spre coada REGES din dialogul de concediere cere în plus modulul `reges` și `reges:read` **all** |
+| `/angajati/[id]/editeaza`                        | `employees:update` **all** — `team` nu deschide ecranul                                                                                                                                                                                                                                                                                                                        |
+| `/angajati/[id]/documente`                       | `employees:read`; încărcarea pe `employees:update`, ștergerea pe `employees:delete`, emiterea pe `employees:create` all, anularea unui document emis pe `employees:update` **all**                                                                                                                                                                                             |
+| `/angajati/[id]/permisiuni`                      | `roles:update` team **și** `employees:read` diferit de `none`: fișa se citește la scope-ul cititorului, deci managerul ajunge la subordonat, iar un ne-subordonat rămâne 404                                                                                                                                                                                                   |
+| `/angajati/sabloane-documente`, `…/[cod]`        | `employees:update` **all** — aceeași poartă ca `hr_templates_update`                                                                                                                                                                                                                                                                                                           |
+| `/angajati/sabloane-documente/nou`               | `employees:create` **all** — ca `hr_templates_insert`                                                                                                                                                                                                                                                                                                                          |
 
 ## Server Actions
 
@@ -146,6 +148,16 @@ stătea pe nomenclator, deci corectarea lui rescria retroactiv ce se declara la 
 - **Punctul de lucru al contractului** (`punct_lucru_id`, din `0097`) **se citește prin
   RLS**: fără drept pe `puncte_lucru`, numele vine `null` și rândul fișei spune doar
   „Setat", fără eroare.
+- **Încetarea intră în registrul REGES din aplicație chiar când nu pleacă la ITM.**
+  `inceteazaContract` generează evenimentul oricum, dar transmiterea se deschide per
+  firmă, de platformă (`organizations.reges_transmitere_permisa`,
+  `supabase/migrations/0234_reges_transmitere_aprobata.sql`): o sesiune din firmă care
+  scrie coloana o primește înapoi cu valoarea veche de la `internal.guard_organizations()`,
+  fără eroare. Fișa citește steagul cu `citesteTransmiterePermisa`
+  (`src/lib/queries/reges.ts`) numai când firma are modulul `reges`, iar
+  `DialogConcediere` își alege după el descrierea și toastul — altfel promitea o
+  declarație care nu se face. Eșecul generării nu anulează încetarea: se logează, iar
+  reluarea e idempotentă pe (angajat, tip, dată).
 - **Cursorul keyset pe `full_name` cere `ghilimeleaza()`**, altfel o virgulă sau o
   ghilimea din nume sparge filtrul PostgREST `or=(…)`. Separatorul se scrie ca secvență
   de evadare, niciodată ca octet brut — un octet nul face fișierul invizibil pentru
@@ -166,7 +178,8 @@ regula întreagă e în [[modul/angajati/inrolare]].
 ## Ce NU e aici
 
 Pontajul (`[[modul/pontaj]]`), concediile (`[[modul/concedii]]`), statele de plată
-(`[[modul/salarizare]]`). Fișa proprie a angajatului în portal e alt arbore de rute.
+(`[[modul/salarizare]]`), registrul și transmiterea la ITM (`[[modul/reges]]`). Fișa
+proprie a angajatului în portal e alt arbore de rute.
 
 ## Când NU e suficientă pagina asta
 

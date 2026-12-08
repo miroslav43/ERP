@@ -25,8 +25,8 @@ permisiuni:
     reges:transmit,
   ]
 capcane: [26]
-scris_pe: a67bb3cc1be0a37072b4d1bb96fb262cf8338586
-scris_la: 2026-10-31
+scris_pe: 4f29bd67c3b0529a508a4a974be08571cc2d301d
+scris_la: 2026-12-08
 tags: [modul]
 ---
 
@@ -149,11 +149,14 @@ va descrie altă fereastră decât cifra.
 - **„Lipsește" e o stare distinctă de „expiră curând".** Un vehicul fără niciun document nu
   are dată de la care să numere, deci nu se aprinde NICIODATĂ singur, oricât ar trece.
   Cazul e real în producție, nu ipotetic, de aceea `faraDocumente` se numără separat.
-- **`regesDeTransmis` e `0`, nu un semnal, cât timp firma n-are credențiale REGES.**
-  `contorRegesDeTransmis` cheamă întâi `citesteRezumatCredentiale`; dacă lipsesc sau nu sunt
-  `activ`, întoarce zero fără să mai atingă `reges_evenimente`, deci rândul nu apare deloc.
-  Evenimentele rămân în registrul modulului: fără credențiale n-au unde pleca, iar un rând
-  care cere ceva ce nimeni nu poate face nu se golește niciodată. — `e5b1284`
+- **`regesDeTransmis` e `0`, nu un semnal, cât timp firma nu poate transmite.**
+  `contorRegesDeTransmis` cheamă întâi `citesteRezumatCredentiale`, apoi
+  `citesteTransmiterePermisa` (`organizations.reges_transmitere_permisa`, deschisă numai din
+  Super-Admin). Credențiale lipsă ori non-`activ`, sau transmitere neaprobată de platformă,
+  întorc zero fără să mai atingă `reges_evenimente`, deci rândul nu apare deloc. Evenimentele
+  rămân în registrul modulului: n-au unde pleca, iar un rând care cere ceva ce nimeni nu poate
+  face nu se golește niciodată. O citire eșuată trece drept „închis" — un ecran care nu știe nu
+  promite o trimitere. — `e5b1284`, `supabase/migrations/0234_reges_transmitere_aprobata.sql`
 - **Cererile TALE de concediu nu intră în contor.** `contorCereriConcediu` primește `userId`
   și exclude `employee_id` egal cu `idFisaProprie(...)`, fiindcă rândul duce la
   `/concedii/echipa`, ecran care filtrează la fel. Când `idFisaProprie` întoarce `null` —

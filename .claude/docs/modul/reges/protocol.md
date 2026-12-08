@@ -5,15 +5,18 @@ cai:
   - "src/domain/reges/export.ts"
   - "src/domain/reges/operatii.ts"
   - "src/domain/reges/validare.ts"
+  - "src/lib/reges/acord.ts"
   - "src/lib/reges/compune.ts"
   - "src/lib/reges/reconciliere.ts"
   - "supabase/migrations/0129_reges_sporuri.sql"
-tabele: [reges_nomenclatoare, salary_component_types, salary_components]
+  - "supabase/migrations/0234_reges_transmitere_aprobata.sql"
+tabele:
+  [organizations, reges_mesaje, reges_nomenclatoare, salary_component_types, salary_components]
 permisiuni: [reges:transmit, reges:export]
 feature: reges
 capcane: []
-scris_pe: a67bb3cc1be0a37072b4d1bb96fb262cf8338586
-scris_la: 2026-10-31
+scris_pe: 4f29bd67c3b0529a508a4a974be08571cc2d301d
+scris_la: 2026-12-08
 tags: [modul, hr]
 ---
 
@@ -21,6 +24,32 @@ tags: [modul, hr]
 
 Secțiune extrasă din [[modul/reges]]: ce pleacă efectiv la Inspecția Muncii — vocabularul
 de protocol, referințele către nomenclatoare și de ce nu există un fișier oficial.
+
+## Nimic nu scrie în registru fără acordul platformei
+
+`cheamaReges` (`src/lib/reges/client.ts`) refuză orice cerere care SCRIE în registrul
+oficial dacă nu primește un `AcordTransmitere`, iar singurul loc din cod care îl poate
+fabrica e `citesteAcordTransmitere` (`src/lib/reges/acord.ts`), după ce a citit
+`organizations.reges_transmitere_permisa` — coloană pusă pe `false` pentru toate firmele de
+`0234_reges_transmitere_aprobata.sql` și deschisă doar din Super-Admin. Modulul pornit și
+cheile API puse nu mai ajung. Refuzul vine cu `motiv: "neaprobat"`, nu atinge rețeaua și nu
+se reîncearcă. Coloana o poate muta doar o sesiune de serviciu sau de platformă: garda
+`internal.guard_organizations` o readuce la valoarea veche pentru oricine altcineva.
+
+Tipul e **marcat** cu un `unique symbol`, nu un boolean: un drum nou de transmitere scris
+fără să ceară acordul nu trece de compilare, nu doar de o revizuire atentă. Granița o trage
+`esteDoarCitire`, care enumeră **citirile** — orice GET și loturile `…/ReadBatch` și
+`…/CommitReadBatch` — ca un endpoint POST nou, neclasificat, să cadă ÎNCHIS, adică să ceară
+acordul.
+
+În ciclu, `trimiteMesajeleGata` (`src/lib/reges/reconciliere.ts`) cere acordul o dată per
+firmă și îl duce la `trimiteUnul`; fără el nici nu mai citește coada `reges_mesaje`, fiindcă
+nimic de acolo n-are voie să plece. Culegerea răspunsurilor și a propunerilor primite merge
+mai departe — nu atinge registrul, iar o firmă închisă după ce a trimis ceva își primește
+totuși recipisele. Proba e în `src/lib/reges/reconciliere.test.ts` („fără acordul platformei
+(0234) nu trimite nimic, dar culege mai departe răspunsurile") și în
+`src/lib/reges/client.test.ts`, la „acordul platformei (0234)". Poarta acțiunilor care
+transmit la cerere: [[modul/reges/actiuni]].
 
 ## De ce n-a existat un fișier oficial
 

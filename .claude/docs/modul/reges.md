@@ -12,8 +12,10 @@ cai:
   - "supabase/migrations/0087_reges_online.sql"
   - "supabase/migrations/0128_absente_nemotivate_suspendare.sql"
   - "supabase/migrations/0129_reges_sporuri.sql"
+  - "supabase/migrations/0234_reges_transmitere_aprobata.sql"
 tabele:
   [
+    organizations,
     reges_evenimente,
     reges_credentiale,
     reges_mesaje,
@@ -41,8 +43,8 @@ feature: reges
 capcane: [17, 53]
 citeste_daca:
   - "meniu care nu arată modulul deși rolul pare potrivit → [[rol/hr]]"
-scris_pe: a67bb3cc1be0a37072b4d1bb96fb262cf8338586
-scris_la: 2026-10-31
+scris_pe: 4f29bd67c3b0529a508a4a974be08571cc2d301d
+scris_la: 2026-12-08
 tags: [modul, hr]
 ---
 
@@ -50,7 +52,8 @@ tags: [modul, hr]
 
 Registrul general de evidență a salariaților, transmis la Inspecția Muncii prin **API**,
 nu prin fișier. Modulul construiește evenimentele din contractele din aplicație, le pune
-într-o coadă de mesaje, le trimite și împerechează recipisele asincrone.
+într-o coadă de mesaje, le trimite — dacă platforma a deschis transmiterea firmei — și
+împerechează recipisele asincrone.
 
 Numele vechi era Revisal; `0086_reges_redenumire.sql` a redenumit `revisal_config` în
 `reges_termene`. Valorile legale au rămas acolo unde erau — `0087` n-a adus niciun termen
@@ -102,6 +105,33 @@ deploy. — v. [[rol/hr]]
 `conectat`; altfel rândul spune „Neconectat la ITM" și deasupra listei stă un `Callout` —
 stare legitimă, dar de știut înainte de apăsare, nu din eroarea de după. `comutaActivarea`
 refuză pornirea cât timp rezumatul n-are secret, n-are parolă sau `verificatOk !== true`.
+
+## Transmiterea o deschide platforma
+
+**Modul pornit + chei puse ≠ mesaj plecat.** Din `0234`, scrierea în registrul oficial cere
+și `organizations.reges_transmitere_permisa` — implicit `false` la toate firmele și comutată
+**doar** din Super-Admin, de pe fila de module a firmei (`ComutatorTransmitereReges`),
+separat de modul: modulul dă registrul local, termenele și exportul, iar „Pornește tot" nu
+atinge coloana.
+
+Poarta nu e în bază, fiindcă baza nu vede apelurile HTTP. `src/lib/reges/acord.ts` citește
+coloana și fabrică un `AcordTransmitere` — tip marcat, nu boolean, ca un drum nou de
+transmitere scris fără el să cadă la `pnpm typecheck`. `cheamaReges` refuză cu
+`motiv: "neaprobat"`, înainte de rețea, orice cerere care nu e citire; `esteDoarCitire`
+enumeră CITIRILE, deci un endpoint POST nou cade închis. Ciclul de reconciliere nici nu
+citește coada unei firme închise, dar îi culege mai departe recipisele: citirea nu atinge
+registrul, iar o firmă care a trimis ceva înainte își primește răspunsurile.
+
+Pe ecrane decizia vine din `citesteTransmiterePermisa` (sub RLS; o eroare de citire =
+„închis", fiindcă un ecran care nu știe nu promite o trimitere):
+`AnuntTransmitereNeactivata` spune același lucru în registru, în propuneri și în „Chei API",
+iar „Transmite", „Pregătește", formularul de propunere și răspunsul la propunere îl cer
+toate. Banner-ul „Neconectat la ITM" apare abia după deschidere.
+
+Coloana e a platformei: garda `internal.guard_organizations` o readuce la valoarea veche
+pentru orice sesiune care nu e de serviciu sau de platformă — **tăcut**, restul UPDATE-ului
+trece. `org_admin` nu și-o deschide singur, nici nu o închide odată deschisă. — `0234`,
+`tests/rls/proba-reges-transmitere.sql`
 
 ## Citiri
 
