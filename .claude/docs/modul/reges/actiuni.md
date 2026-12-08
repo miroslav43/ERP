@@ -6,6 +6,7 @@ cai:
   - "src/app/(app)/reges/actiuni-api.ts"
   - "src/app/(app)/reges/constante.ts"
   - "src/lib/reges/coada.ts"
+  - "src/lib/reges/acord.ts"
   - "src/app/api/reges/reconciliere/route.ts"
 tabele:
   [
@@ -16,12 +17,13 @@ tabele:
     reges_propuneri,
     reges_nomenclatoare,
     salary_component_types,
+    organizations,
   ]
 permisiuni: [reges:create, reges:update, reges:transmit, reges:configure, reges:export]
 feature: reges
 capcane: [17]
-scris_pe: a67bb3cc1be0a37072b4d1bb96fb262cf8338586
-scris_la: 2026-10-31
+scris_pe: 4f29bd67c3b0529a508a4a974be08571cc2d301d
+scris_la: 2026-12-08
 tags: [modul, hr]
 ---
 
@@ -58,6 +60,35 @@ să cheme `revalidatePath` pentru alt apelant.
 Reconcilierea cozii nu e o acțiune, ci ruta `src/app/api/reges/reconciliere/route.ts`.
 Comanda care o cheamă nu se reproduce din memorie — sursa de adevăr e
 `deploy/reges-reconciliere.service`, care trece secretul prin `-K -`, nu prin argv.
+
+## Acordul platformei, înaintea oricărei scrieri în registrul oficial
+
+Din `0234_reges_transmitere_aprobata.sql`, modulul pornit și cheile API puse nu mai sunt
+de ajuns: transmiterea se deschide per firmă, din Super-Admin
+(`organizations.reges_transmitere_permisa`, implicit închisă). Poarta e
+`citesteAcordTransmitere` din `src/lib/reges/acord.ts`; lipsa acordului oprește acțiunea cu
+`MESAJ_TRANSMITERE_NEAPROBATA`, care spune omului că registrul se ține în continuare în
+aplicație. Coloana o schimbă doar o sesiune de serviciu sau de platformă —
+`internal.guard_organizations` o readuce la valoarea veche pentru oricine altcineva, deci
+`org_admin`-ul firmei nu și-o deschide singur.
+
+Cer acordul: `transmiteMesajul`, `raspundePropunerii` și `creeazaSporAngajator`, care îl
+trec mai departe lui `cheamaReges` ca argument `acord`; plus `pregatesteTransmiterea` și
+`propunePlecarea`, care nu ating rețeaua, dar pun rânduri în coadă — un mesaj pus acum ar
+pleca singur, din ciclul de reconciliere, în ziua în care transmiterea se deschide, vechi
+și neverificat de nimeni. Nu-l cer acțiunile care nu scriu în registru: anularea,
+clasificarea, credențialele, comutarea, plus `testeazaConexiunea` și
+`sincronizeazaNomenclatoarele` — profilul și nomenclatoarele se **citesc**
+(`esteDoarCitire`, care cade închis: un POST nou, neclasificat, e tratat ca scriere).
+
+Citirea se face prima, înaintea stării locale și a jetonului: `cheamaReges` ar refuza
+oricum cererea — `motiv: "neaprobat"`, fără să atingă rețeaua — dar abia după ce omul a
+așteptat jetonul și rândul a fost deja mișcat. O eroare la citirea coloanei se aruncă: „nu
+știu" nu are voie să devină nici „da", nici un „nu" tăcut care ascunde o pană a bazei.
+
+`AcordTransmitere` e un tip marcat, nu un boolean, și singurul loc care îl poate fabrica e
+`citesteAcordTransmitere`. Un drum nou de transmitere scris fără să ceară acordul nu trece
+de compilare — nu doar de o revizuire atentă.
 
 ## Transmiterea își revendică mesajul înainte de a vorbi cu ITM
 
